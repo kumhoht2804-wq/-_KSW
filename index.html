@@ -683,7 +683,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.09 14:13</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.09 14:16</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -2263,9 +2263,12 @@ const plNt = r => r.nt ? `<span class="plnt${plDel(r) ? ' del' : ''}">${esc(r.nt
 const plEd = () => admin || canPlm();
 const plRn = t => String(t || '').toLowerCase().replace(/[\s_·\-\.()（）]/g, '');
 const plRs = t => plRn(t).replace(/(팀|파트|그룹|센터|실)$/, '');
+const PL_ROLE0 = {"show":[["1","연구기획","PM","연구 기획"],["2","회로설계개발","PR01","연구소 HW"],["3","PCB설계개발","PR02","연구소 PCB"],["4","기구설계개발","PR03","연구소 기구"],["5","모듈생산관리팀","PR04","모듈생산관리"],["6","모듈생산팀","PR05","모듈생산"],["7","모듈영업팀","PR06","영업팀"],["8","생산기술팀","PR07","모듈기술"],["9","신뢰성센터","PR08","품질팀"],["10","구매자재팀","PR09","구매자재팀"],["11","품질팀","PR10","품질팀"],["12","천진_개발팀","PR11","천진_개발팀"],["13","천진_생산팀","PR12","천진_생산팀"],["14","천진_영업팀","PR13","천진_영업팀"],["15","상숙_생산팀","PR14","천진_생산팀"],["16","상숙_개발팀","PR15","천진_개발팀"],["17","신뢰성평가팀","PR16","품질팀"],["18","양산개발팀","PR17","연구소 개발"],["19","회로설계팀","PR18","연구소 HW"],["20","기구설계그룹","PR19","연구소 기구"],["21","PCB설계파트","PR20","연구소 PCB"],["22","SW팀","PR21","연구소 SW"],["23","상숙_품질팀","PR22","천진_품질팀"],["24","서울분소","PR23",""],["25","제품개발팀","PR24","연구소 개발"],["26","천진_품질팀","PR25","천진_품질팀"],["27","양산개발팀","PR26","연구소 개발"],["28","베트남_품질팀","PR27","베트남_QC"],["29","베트남_생산기술","PR28","베트남_PT"],["30","기술기획팀","PR29","연구 기획"],["31","천진_구매팀","PR30","천진_자재팀"],["32","품질(IQC)","PR31","품질팀"],["33","품질(QQC)","PR32","품질팀"],["34","베트남_생산","PR33","베트남_PT"],["35","품질(Sign Off)","PR34","품질팀"],["36","FPCB","PR35","면광원생산팀"],["37","광학","PR36","광학설계"],["38","광학2","PR37","광학설계"],["39","광학3","PR38","광학설계"]],"valid":["SW사업부","강소_SMD","강소_관리팀","강소_구매팀","강소_생산관리","강소_영업팀","강소_품질팀","강소법인","경영본부","광학설계","구매본부","구매자재팀","기능안전","루미오토텍","면광원생산팀","모듈기술","모듈생산","모듈생산관리","베트남_MS","베트남_PT","베트남_PU","베트남_QC","베트남법인","신사업본부","연구 기획","연구소","연구소 HW","연구소 PCB","연구소 SW","연구소 개발","연구소 기구","영업본부","영업팀","인도_PT","인도_PU","인도_QC","인도_SM","인도법인","제조본부","천진_개발팀","천진_관리팀","천진_생산팀","천진_영업팀","천진_자재팀","천진_품질팀","천진법인","품질본부","품질팀"]};
+PL_ROLE0.map = PL_ROLE0.show.flatMap(([, n, c, t]) => [[n, t], [c, t]]);
+const plRoleDoc = () => (S.plm && S.plm.role) || PL_ROLE0;
 let plRC = null;
 function plRoleMap() {
-  const d = S.plm && S.plm.role; if (!d || !d.map) return null;
+  const d = plRoleDoc(); if (!d || !d.map) return null;
   if (plRC && plRC.d === d) return plRC;
   const A = new Map(), B = new Map(), V = new Map();
   (d.valid || []).forEach(v => { V.set(plRn(v), v); if (!B.has('v' + plRs(v))) B.set('v' + plRs(v), v); });
@@ -2306,13 +2309,13 @@ function plRoleParse(text) {
   return { map, valid: [...valid], show, at: new Date().toISOString() };
 }
 function plRoleDialog() {
-  const d = S.plm.role, miss = new Map();
+  const d = plRoleDoc(), saved = !!S.plm.role, miss = new Map();
   if (d) ['', 'g'].forEach(set => plRows(set).forEach(r => [r.dk, r.df].forEach(s => plRoleToks(s).forEach(t => { if (!t.ok && !t.del) miss.set(t.v, (miss.get(t.v) || 0) + 1); }))));
   openDlg(`<h2>수행부서 기준</h2><form class="form" data-form="pl-role" style="grid-template-columns:1fr;width:min(820px,92vw)">
     ${d ? `<div class="tw free" style="max-height:38vh"><table class="pltbl"><thead><tr><th class="c">연번</th><th>기존</th><th>코드</th><th>변경</th></tr></thead><tbody>${(d.show || []).map(([k, n, c, t]) => `<tr><td class="c num">${esc(k)}</td><td class="l">${esc(n)}</td><td class="num">${esc(c)}</td><td class="l">${t ? `<b>${esc(t)}</b>` : '<span class="pldd over">삭제</span>'}</td></tr>`).join('')}</tbody></table></div>
     ${miss.size ? `<div class="plmiss"><b>기준에 없는 수행부서</b>${[...miss].map(([v, n]) => `<span class="plrx">${esc(v)} <em>${n}</em></span>`).join('')}</div>` : ''}` : ''}
     <label class="field">기존 · 변경 표${d ? ' 바꾸기' : ''}<textarea name="t" rows="${d ? 5 : 12}"${d ? '' : ' required'} style="font:12px/1.5 var(--font-num)"></textarea></label>
-    <div class="actions">${d ? '<button type="button" class="btn danger" data-act="pl-role-del">기준 지우기</button><button type="button" class="btn" data-act="pl-role-apply">WBS에 반영</button>' : ''}<span class="spacer"></span><button type="button" class="btn" data-act="close">닫기</button><button class="btn primary" type="submit">저장</button></div></form>`, true);
+    <div class="actions">${d ? (saved ? '<button type="button" class="btn danger" data-act="pl-role-del">기준 지우기</button>' : '') + '<button type="button" class="btn" data-act="pl-role-apply">WBS에 반영</button>' : ''}<span class="spacer"></span><button type="button" class="btn" data-act="close">닫기</button><button class="btn primary" type="submit">저장</button></div></form>`, true);
 }
 
 const plSetSeg = () => `<div class="seg plset" role="group" aria-label="WBS">${PL_SETS.map(([v, t]) => `<button type="button" data-act="pl-set" data-v="${v}" aria-pressed="${PL.set === v}">${t}</button>`).join('')}</div>`;
@@ -2546,7 +2549,7 @@ document.addEventListener('click', e => {
   else if (a === 'pl-edit' && admin) plEditDialog(t.dataset.k || '');
   else if (a === 'pl-tr') { PL.tr = t.dataset.v; render(); }
   else if (a === 'pl-role' && admin) plRoleDialog();
-  else if (a === 'pl-role-del' && admin) { if (!confirm('수행부서 기준을 지울까요?')) return; delete S.plm.role; put('plm/role', null); closeDlg(); render(); toast('기준을 지웠습니다'); }
+  else if (a === 'pl-role-del' && admin) { if (!confirm('붙여넣은 수행부서 기준을 지우고 기본 기준으로 돌아갈까요?')) return; delete S.plm.role; put('plm/role', null); closeDlg(); render(); toast('기준을 지웠습니다'); }
   else if (a === 'pl-role-apply' && admin) { if (!confirm('신·구 WBS의 수행부서를 변경된 이름으로 바꿔 저장할까요?')) return; closeDlg();
     const fix = r => ({ ...r, dk: plRoleMap() ? plRole(r.dk) : r.dk, df: /^(생략|-|–)?$/.test(String(r.df || '').trim()) ? r.df : plRole(r.df) });
     const g = plRows('g'); plSave(plRows('').map(fix), null, '').then(() => g.length ? plSave(g.map(fix), null, 'g') : null).then(() => toast('수행부서를 반영했습니다')); }
