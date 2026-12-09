@@ -546,6 +546,7 @@ body.dense .toolbar{gap:8px}
 .plgates.two{grid-template-columns:repeat(2,minmax(0,1fr))}.plgates.two .plgate{padding:10px 12px}
 .plbulk{margin:0 0 10px;background:#f4f7fb;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.plbulk b{color:var(--accent,#1f3a5f)}tr.plpk td{background:#eef4fb}
 .plrx{color:var(--bad,#c0392b);font-weight:600}s.plrx{font-weight:400}.plrs{color:var(--muted);margin:0 2px}.plmiss{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px}.plmiss b{margin-right:4px}.plmiss em{font-style:normal;color:var(--muted)}
+.pfbox{padding:12px 16px;display:flex;flex-direction:column;gap:8px}.pfrow{display:flex;align-items:flex-start;gap:12px}.pfl{flex:0 0 44px;font-size:12px;font-weight:700;color:var(--text);padding-top:6px}.pfch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pfc{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;color:var(--text);font-family:inherit}.pfc em{font-style:normal;margin-left:5px;color:var(--muted);font-size:11px}.pfc:hover{border-color:#b9c3d0}.pfc[aria-pressed=true]{background:var(--accent,#1f3a5f);border-color:var(--accent,#1f3a5f);color:#fff}.pfc[aria-pressed=true] em{color:rgba(255,255,255,.75)}.pfn{font-size:13px;margin-right:4px}
 .plnt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#eef1f5;color:#4a5566;vertical-align:1px}.plnt.del{background:#fdecec;color:#c0392b}.pldelr td{opacity:.55}.dvside .plset{display:flex;margin:12px 0 4px}.dvside .plset button{flex:1}
 .pltr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#efe9fb;color:#6a3fb5;vertical-align:1px}
 .pltbl tr.plo td:first-child{box-shadow:inset 3px 0 0 #9b7be0}
@@ -683,7 +684,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.09 14:16</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.09 17:10</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -3036,6 +3037,8 @@ function personIssues(p) {
   if (p.edu && C.dm[p.eduDept] == null) out.push(['bad', '상세부서 미등록']);
   return out;
 }
+const YR_BANDS = [['3년 미만', 0, 3], ['3~5년', 3, 5], ['5~10년', 5, 10], ['10~15년', 10, 15], ['15~20년', 15, 20], ['20년 이상', 20, 999]];
+const yrBand = j => { const y = C.years(j); if (y == null) return '미기재'; const b = YR_BANDS.find(([, a, z]) => y >= a && y < z); return b ? b[0] : '미기재'; };
 function vPeople() {
   const seg = `<div class="seg" role="group" aria-label="보기"><button type="button" data-act="pmode" data-v="org" aria-pressed="${ui.peopleMode === 'org'}">조직도·현황</button>${admin ? `<button type="button" data-act="pmode" data-v="list" aria-pressed="${ui.peopleMode === 'list'}">명단</button>` : ''}${admin ? `<button type="button" data-act="pmode" data-v="year" aria-pressed="${ui.peopleMode === 'year'}">연도별 현황</button>` : ''}${admin || viewAll ? `<button type="button" data-act="pmode" data-v="seat" aria-pressed="${ui.peopleMode === 'seat'}">자리 배치</button>` : ''}</div>`;
   if ((['hr', 'year', 'list'].includes(ui.peopleMode) && !admin) || (ui.peopleMode === 'seat' && !admin && !viewAll)) ui.peopleMode = 'org';
@@ -3046,12 +3049,14 @@ function vPeople() {
   let h = `<div class="toolbar">${seg}<label class="field"><span>검색</span><input class="ci" data-act="f-q" value="${esc(ui.q)}" placeholder="이름·소속·부서·직급"></label>${admin ? `<div class="seg" role="group" aria-label="상태">${[['재직', '재직'], ['퇴사', '퇴사·부서변동'], ['전체', '전체']].map(([x, lb]) => `<button type="button" data-act="rst" data-v="${x}" aria-pressed="${(ui.rosterSt || '재직') === x}">${lb}</button>`).join('')}</div>` : ''}<span class="spacer"></span>${admin ? '<button type="button" class="btn" data-act="hr-paste">인사 기록 붙여넣기</button><button type="button" class="btn" data-act="pinfo-paste">기초정보 붙여넣기</button><button type="button" class="btn primary" data-act="person-edit">인원 추가</button>' : ''}</div>`;
   const mm = admin && (ui.rosterSt || '재직') !== '퇴사' ? eduMismatch() : [];
   if (mm.length) h += `<div class="notice warn">평가 파트와 교육 상세부서가 맞지 않는 인원 ${mm.length}명: ${mm.map(p => `<b>${esc(p.name)}</b> (평가 ${esc(p.cat)} → 교육 ${esc(p.eduDept)})`).join(', ')}${admin ? ` <button type="button" class="btn sm primary" data-act="fix-edudept">평가 파트에 맞추기</button>` : ''}</div>`;
-  const rows = C.sortComp(S.people).filter(p => !ui.q || [p.name, p.team, p.cat, p.eduDept, p.rank].some(v => String(v || '').includes(ui.q.trim())));
-  const anyNote = rows.some(p => p.note), anyIssue = admin && rows.some(p => personIssues(p).length);
   const hrOf = new Map(); if (admin) for (const x of S.hr) if (hrStatus(x) === '재직') { const p = hrLink(x); if (p && !hrOf.has(p.id)) hrOf.set(p.id, x); }
+  const PF = ui.pf || (ui.pf = { team: [], rank: [], cat: [], deg: [], yr: [] }), pfOn = Object.values(PF).some(a => a.length);
+  const pfV = { team: p => p.team, rank: p => p.rank, cat: p => p.cat, deg: p => String(hrOf.get(p.id)?.degree || '').trim() || '미기재', yr: p => yrBand(p.join) };
+  const rows = C.sortComp(S.people).filter(p => (!ui.q || [p.name, p.team, p.cat, p.eduDept, p.rank].some(v => String(v || '').includes(ui.q.trim()))) && Object.entries(PF).every(([k, a]) => !a.length || a.includes(pfV[k](p))));
+  const anyNote = rows.some(p => p.note), anyIssue = admin && rows.some(p => personIssues(p).length);
   const leads = new Set(C.teams(S.people).map(t => orgLeader(t, S.people.filter(p => p.team === t))?.id).filter(Boolean));
   const H = admin && hrOf.size, hv = (p, k) => { let v = hrOf.get(p.id)?.[k]; if (k === 'birth') v = bdShow(v); return v ? esc(v) : '<span class="muted">–</span>'; };
-  const HD = scoped || ui.q ? [] : headRows(), HX = HD.filter(r => !r.inP), roleOf = new Map(HD.filter(r => r.inP).map(r => [r.inP.id, r.role]));
+  const HD = scoped || ui.q || pfOn ? [] : headRows(), HX = HD.filter(r => !r.inP), roleOf = new Map(HD.filter(r => r.inP).map(r => [r.inP.id, r.role]));
   const dash = '<span class="muted">–</span>', hh = (r, f) => r.hr && r.hr[f] ? esc(f === 'birth' ? bdShow(r.hr[f]) : r.hr[f]) : dash, hp = (r, f) => r.rec && r.rec[f] ? esc(r.rec[f]) : dash;
   const headTr = HX.map(r => `<tr><td class="c num muted">–</td>${admin ? `<td class="c">${rosterAv('org:' + r.k, (orgCfg().photos || {})[r.k])}</td>` : ''}<td>모듈개발연구소</td><td><button type="button" class="nmb" data-act="card-view" data-k="${r.k}">${esc(r.name)}</button></td>${H ? `<td class="num">${hh(r, 'birth')}</td><td>${hh(r, 'kind')}</td>` : ''}<td>${esc(r.rank || '–')}</td><td><b>${esc(r.role)}</b></td><td>–</td><td class="num">${hp(r, 'ext')}</td>${H ? `<td class="l">${hh(r, 'school')}</td><td class="l">${hh(r, 'major')}</td><td>${hh(r, 'degree')}</td>` : ''}${admin ? `<td class="num">${hp(r, 'empno')}</td><td class="num">${hh(r, 'join')}</td><td class="num">${hp(r, 'iris')}</td><td class="num">${hp(r, 'rno')}</td>` : ''}${anyNote ? '<td></td>' : ''}${anyIssue ? '<td></td>' : ''}${admin ? `<td><button type="button" class="btn sm" data-act="head-edit" data-k="${r.k}">수정</button></td>` : ''}</tr>`).join('');
   const RST = admin ? (ui.rosterSt || '재직') : '재직';
@@ -3069,7 +3074,11 @@ function vPeople() {
     if (iss.length) h += `<div class="notice warn" style="flex-direction:column;align-items:flex-start;gap:6px">${iss.map(x => `<div>${x}</div>`).join('')}</div>`;
   }
   if (RST !== '퇴사') {
-  h += `<section class="card"><div class="head"><h2>연구소 인원</h2><span class="sub">${S.people.length + HX.length}명</span></div><div class="tw"><table><thead><tr><th class="c">No</th>${admin ? '<th>사진</th>' : ''}<th>소속</th><th>성명</th>${H ? '<th>생년월일</th><th>전담여부</th>' : ''}<th>직급</th><th>직위</th><th>부서</th><th>내선</th>${H ? '<th>학교</th><th>전공</th><th>학위</th>' : ''}${admin ? '<th>사번</th><th>입사일</th><th>IRIS ID</th><th>국가연구자번호</th>' : ''}${anyNote ? '<th>비고</th>' : ''}${anyIssue ? '<th>점검</th>' : ''}${admin ? '<th></th>' : ''}</tr></thead><tbody>
+  const uniq = k => { const c = new Map(); S.people.forEach(p => { const v = pfV[k](p); if (v) c.set(v, (c.get(v) || 0) + 1); }); return c; };
+  const ordBy = (c, O) => [...c.keys()].sort((a, b) => ((O.indexOf(a) + 1 || 99) - (O.indexOf(b) + 1 || 99)) || a.localeCompare(b, 'ko'));
+  const fRow = (k, lb, O) => { const c = uniq(k); if (!c.size) return ''; return `<div class="pfrow"><span class="pfl">${lb}</span><div class="pfch">${ordBy(c, O).map(v => `<button type="button" class="pfc" data-act="pf" data-k="${k}" data-v="${esc(v)}" aria-pressed="${PF[k].includes(v)}">${esc(v)}<em>${c.get(v)}</em></button>`).join('')}</div></div>`; };
+  h += `<section class="card pfbox">${fRow('team', '소속', S.config.teamOrder || [])}${fRow('cat', '부서', S.config.partOrder || [])}${fRow('rank', '직급', S.config.rankOrder || [])}${H ? fRow('deg', '학위', ['박사', '석사', '학사', '전문학사', '고졸', '미기재']) : ''}${fRow('yr', '경력', YR_BANDS.map(b => b[0]).concat('미기재'))}${pfOn ? `<div class="pfrow"><span class="pfl"></span><div class="pfch"><b class="pfn">${rows.length}명</b><button type="button" class="btn sm" data-act="pf-clear">필터 초기화</button></div></div>` : ''}</section>`;
+  h += `<section class="card"><div class="head"><h2>연구소 인원</h2><span class="sub">${pfOn || ui.q ? `${rows.length} / ` : ''}${S.people.length + HX.length}명</span></div><div class="tw"><table><thead><tr><th class="c">No</th>${admin ? '<th>사진</th>' : ''}<th>소속</th><th>성명</th>${H ? '<th>생년월일</th><th>전담여부</th>' : ''}<th>직급</th><th>직위</th><th>부서</th><th>내선</th>${H ? '<th>학교</th><th>전공</th><th>학위</th>' : ''}${admin ? '<th>사번</th><th>입사일</th><th>IRIS ID</th><th>국가연구자번호</th>' : ''}${anyNote ? '<th>비고</th>' : ''}${anyIssue ? '<th>점검</th>' : ''}${admin ? '<th></th>' : ''}</tr></thead><tbody>
   ${headTr}${rows.map((p, i) => `<tr><td class="c num muted">${i + 1}</td>${admin ? `<td class="c">${rosterAv(p.id, p.photo)}</td>` : ''}<td>${esc(p.team)}</td><td><button type="button" class="nmb" data-act="card-view" data-id="${p.id}">${esc(p.name)}</button></td>${H ? `<td class="num">${hv(p, 'birth')}</td><td>${hv(p, 'kind')}</td>` : ''}<td>${esc(p.rank)}</td><td>${roleOf.has(p.id) ? `<b>${roleOf.get(p.id)}</b>` : leads.has(p.id) ? '<b>팀장</b>' : '팀원'}</td><td>${esc(p.cat)}</td><td class="num">${p.ext ? esc(p.ext) : '<span class="muted">–</span>'}</td>${H ? `<td class="l">${hv(p, 'school')}</td><td class="l">${hv(p, 'major')}</td><td>${hv(p, 'degree')}</td>` : ''}${admin ? `<td class="num">${p.empno ? esc(p.empno) : '<span class="muted">–</span>'}</td><td class="num">${p.join ? esc(p.join) : '<span class="muted">–</span>'}</td><td class="num">${p.iris ? esc(p.iris) : '<span class="muted">–</span>'}</td><td class="num">${p.rno ? esc(p.rno) : '<span class="muted">–</span>'}</td>` : ''}${anyNote ? `<td class="muted l">${esc(p.note)}</td>` : ''}${anyIssue ? `<td>${personIssues(p).map(([c, t]) => `<span class="tag ${c}">${t}</span>`).join(' ')}</td>` : ''}${admin ? `<td><button type="button" class="btn sm" data-act="person-edit" data-id="${p.id}">수정</button></td>` : ''}</tr>`).join('')}
   </tbody></table></div></section>`;
   }
@@ -3965,6 +3974,8 @@ document.addEventListener('click', e => {
     case 'year-del': if (!need()) break; if (!confirm(`${d.v}년 마감 자료를 삭제할까요?`)) break; for (const sfx of ['', 'e', 'c']) { delete S.archive['y' + d.v + sfx]; put('archive/y' + d.v + sfx, null); } if (String(ui.eduYear) === String(d.v)) ui.eduYear = ''; render(); toast('삭제했습니다'); break;
     case 'pmode': ui.peopleMode = d.v; ui.q = ''; render(); break;
     case 'rst': ui.rosterSt = d.v; render(); break;
+    case 'pf': { const A = ui.pf[d.k], i = A.indexOf(d.v); i < 0 ? A.push(d.v) : A.splice(i, 1); render(); break; }
+    case 'pf-clear': Object.values(ui.pf).forEach(A => A.length = 0); render(); break;
     case 'ro-mkhr': if (!need()) break; { const act = S.hr.filter(x => hrStatus(x) === '재직'), L = S.people.filter(p => !act.some(x => hrLink(x) === p)), ops = [];
       for (const p of L) { const hid = uid('h') + ops.length, hd = hrDocFor(p, {}, null); S.hr.push({ id: hid, ...hd }); ops.push({ path: 'hr/' + hid, data: hd }); }
       putBatch(ops).then(() => { hrSync(); render(); toast(`${L.length}명의 인사 기록을 만들었습니다`); }); break; }
