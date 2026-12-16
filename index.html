@@ -685,7 +685,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.16 09:06</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.16 09:10</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -4307,26 +4307,26 @@ function exportEduPdf() {
   let cur = '', dash = '', ppl = '';
   try {
     run(() => {
-      const c = vCurri(); cur = c.slice(c.indexOf('<section class="card">')).replace('<details class="cr-elect">', '<details class="cr-elect" open>');
+      const c = vCurri(); cur = c.slice(c.indexOf('<section class="card">')).replace(/<details class="cr-elect">[\s\S]*?<\/details>/, '');
       dash = vDash('edu');
       const es = eduStats(), teams = C.teams(es.withT.map(x => x.p)), stLb = n => { const g = S.config.guideStage.find(x => x.stage === n); return g ? g.label.split('/').map(x => x.trim().replace(/\s*연구원$/, '') || x.trim()).join('/') : '–'; };
       const miss = p => S.courses.filter(c => { const x = C.cell(c, p); return x.target && !x.mark; }).map(c => c.name);
       const bar = r => `<span class="pbar"><i style="width:${Math.round((r || 0) * 100)}%;background:${r >= 1 ? 'var(--dB)' : r < .5 ? 'var(--dX)' : 'var(--dC)'}"></i></span><b class="num">${Math.round((r || 0) * 100)}%</b>`;
       let n = 0;
       ppl = `<section class="card"><div class="head"><h2>인원별 필수 교육 이수 현황</h2><span class="sub">${es.withT.length}명 · 완료 ${es.full}명</span></div><div class="tw free"><table class="ptbl"><thead><tr><th class="c">No</th><th>이름</th><th>직급</th><th>상세부서</th><th>직급 단계</th><th class="r">대상</th><th class="r">이수</th><th>이수율</th><th class="l">미이수 교육</th></tr></thead><tbody>${teams.map(t => { const L = es.withT.filter(x => x.p.team === t), tot = L.reduce((a, x) => a + x.e.target, 0), dn = L.reduce((a, x) => a + x.e.done, 0);
-        return `<tr class="pgrp"><td colspan="5"><b>${esc(t)}</b><span>${L.length}명</span></td><td class="r num">${tot}</td><td class="r num">${dn}</td><td>${bar(tot ? dn / tot : 0)}</td><td></td></tr>${L.map(({ p, e }) => { const m = miss(p); return `<tr><td class="c num muted">${++n}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.rank)}</td><td>${esc(p.eduDept || '–')}</td><td>${esc(stLb(e.stage))}</td><td class="r num">${e.target}</td><td class="r num">${e.done}</td><td>${bar(e.rate)}</td><td class="l mi">${m.length ? m.map(esc).join(', ') : '<span class="okt">모두 이수</span>'}</td></tr>`; }).join('')}`; }).join('')}</tbody></table></div></section>`;
+        return `<tr class="pgrp"><td colspan="5"><b>${esc(t)}</b><span>${L.length}명</span></td><td class="r num">${tot}</td><td class="r num">${dn}</td><td>${bar(tot ? dn / tot : 0)}</td><td></td></tr>${L.map(({ p, e }) => { const m = miss(p); return `<tr><td class="c num muted">${++n}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.rank)}</td><td>${esc(p.eduDept || '–')}</td><td>${esc(stLb(e.stage))}</td><td class="r num">${e.target}</td><td class="r num">${e.done}</td><td>${bar(e.rate)}</td><td class="l mi">${m.length ? m.map(esc).join(', ') : '<span class="okt">이수 완료</span>'}</td></tr>`; }).join('')}`; }).join('')}</tbody></table></div></section>`;
     });
   } finally { ui.curPerson = keep; }
   const now = new Date(), p2 = x => String(x).padStart(2, '0'), ds = `${now.getFullYear()}.${p2(now.getMonth() + 1)}.${p2(now.getDate())}`, yr = ui.eduYear || now.getFullYear();
   const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
   w.document.open();
   w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>모듈개발연구소_교육_커리큘럼_이수현황_${ds.replace(/\./g, '')}</title>${[...document.querySelectorAll('link[rel=stylesheet]')].map(l => `<link rel="stylesheet" href="${l.href}">`).join('')}<style>${css}
-  @page{size:A4 landscape;margin:11mm 10mm}
+  @page{size:A4 landscape;margin:11mm 10mm 13mm;@bottom-left{content:'금호HT 모듈개발연구소 · 교육 커리큘럼 · 이수 현황';font:600 8.5pt Pretendard,sans-serif;color:#8a94a3}@bottom-right{content:counter(page) ' / ' counter(pages);font:600 8.5pt Pretendard,sans-serif;color:#8a94a3}}
   html,body{background:#fff!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{padding:0;margin:0}.rp{max-width:none;padding:0 2px}
   .rp-hd{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--accent);padding:0 0 10px;margin:0 0 14px}
   .rp-hd h1{font-size:21px;margin:0;letter-spacing:-.3px}.rp-hd .org{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px}.rp-hd .dt{white-space:nowrap;font-size:11.5px;color:var(--muted);text-align:right;line-height:1.6}
-  .rp-sec{font-size:14px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px}.rp-sec i{width:4px;height:15px;background:var(--accent);border-radius:2px}
+  .rp-sec{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding:0 0 8px;border-bottom:1px solid var(--line)}.rp-sec b{font:800 20px/1 var(--font-num,inherit);color:var(--accent)}.rp-sec span{font-size:16px;font-weight:800;letter-spacing:-.2px}.rp-sec em{margin-left:auto;font-style:normal;font-size:11px;color:var(--muted)}
   .pg{break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}
   .card{box-shadow:none!important}.grid .card,.donut,.vbars{break-inside:avoid}.cur{zoom:.86}.tw{overflow:visible!important;max-height:none!important}
   .ptbl tr{break-inside:avoid}.ptbl thead{display:table-header-group}.ptbl td,.ptbl th{padding:5px 8px;font-size:11.5px}
@@ -4339,9 +4339,9 @@ function exportEduPdf() {
   @media screen{body{background:#eef1f5!important}.rp{width:277mm;margin:16px auto;background:#fff;padding:12mm 10mm;box-shadow:0 2px 14px rgba(0,0,0,.08)}}
   </style></head><body><div class="rp">
   <div class="pg"><div class="rp-hd"><div><div class="org">금호HT 모듈개발연구소</div><h1>교육 커리큘럼 · 이수 현황</h1></div><div class="dt">${yr}년${ui.eduYear ? ' 마감' : ''} 기준<br>출력일 ${ds}</div></div>
-  <div class="rp-sec"><i></i>교육 커리큘럼</div><div class="cur">${cur}</div></div>
-  <div class="pg"><div class="rp-sec"><i></i>이수 현황 요약</div>${dash}</div>
-  <div class="pg"><div class="rp-sec"><i></i>인원별 이수 현황</div>${ppl}</div>
+  <div class="rp-sec"><b>01</b><span>교육 커리큘럼</span><em>직급 단계 × 분야 · 필수 교육</em></div><div class="cur">${cur}</div></div>
+  <div class="pg"><div class="rp-sec"><b>02</b><span>이수 현황 요약</span><em>팀별 · 직급 단계별 이수율</em></div>${dash}</div>
+  <div class="pg"><div class="rp-sec"><b>03</b><span>인원별 이수 현황</span><em>팀별 · 미이수 교육</em></div>${ppl}</div>
   </div><script>window.onload=()=>{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>setTimeout(()=>window.print(),300))}<\/script></body></html>`);
   w.document.close();
 }
