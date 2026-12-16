@@ -4300,6 +4300,7 @@ function saveFile(filename, data) {
 const stamp = () => today().replace(/-/g, '').slice(2);
 let lockProt;
 function exportEduPdf() {
+  if (!admin) return;
   const w = window.open('', '_blank'); if (!w) { toast('팝업이 차단되어 있습니다. 이 사이트의 팝업을 허용해 주세요', true); return; }
   const keep = ui.curPerson; ui.curPerson = '';
   const run = f => ui.eduYear ? withYear(+ui.eduYear, f) : f();
