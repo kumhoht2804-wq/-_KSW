@@ -686,7 +686,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.17 16:33</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.17 16:48</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -4306,33 +4306,34 @@ function saveFile(filename, data) {
 }
 const stamp = () => today().replace(/-/g, '').slice(2);
 let lockProt;
-const SW0 = [{ sw: 'CATIA', area: '기구', n: 16, re: /기구/ }, { sw: 'PADS', area: 'PCB', n: 8, re: /pcb/i }, { sw: 'OrCAD', area: 'HW', n: 10, re: /hw|회로|전자/i }];
+const SW0 = [{ sw: 'CATIA', area: '기구', n: 16, re: /기구/, cmp: true }, { sw: 'PADS', area: 'PCB', n: 8, re: /pcb/i, cmp: true }, { sw: 'OrCAD', area: 'HW', n: 10, re: /hw|회로|전자/i, cmp: false }, { sw: 'SPEOS', area: '광학', n: null, re: /광학/, cmp: false }];
+const swpQty = re => S.sw.filter(x => re.test(x.name || '')).reduce((a, x) => a + (+x.qty || 0), 0);
 const swpTeams = () => { let c = null; try { c = JSON.parse(LS.get('lab_swteams') || 'null'); } catch (x) {} const all = C.teams(S.people); if (c) return c.filter(t => all.includes(t)); const o = orgCfg(), sw = new Set((o.exts || []).filter(u => u.name && /SW/i.test(u.name)).flatMap(u => u.teams || [])); return all.filter(t => !sw.has(t)); };
 const swpCount = (parts, T) => S.people.filter(p => parts.includes(p.cat) && T.includes(p.team)).length;
 function swpCfg() { let c = null; try { c = JSON.parse(LS.get('lab_swcfg') || 'null'); } catch (x) {} const parts = [...new Set(S.people.map(p => p.cat).filter(Boolean))];
-  return SW0.map((d, i) => { const o = (c && c[i]) || {}; return { sw: o.sw || d.sw, area: o.area || d.area, n: o.n ?? d.n, parts: o.parts || parts.filter(p => d.re.test(p) && !(i === 2 && /pcb/i.test(p))) }; }); }
+  return SW0.map((d, i) => { const o = (c && c[i]) || {}; return { sw: o.sw || d.sw, area: o.area || d.area, n: o.n ?? d.n ?? swpQty(new RegExp(d.sw, 'i')), cmp: o.cmp ?? d.cmp, parts: o.parts || parts.filter(p => d.re.test(p) && !(i === 2 && /pcb/i.test(p))) }; }); }
 function swpDialog() {
   if (!admin) return;
   const cfg = swpCfg(), parts = [...new Set(S.people.map(p => p.cat).filter(Boolean))].sort((a, b) => ((S.config.partOrder || []).indexOf(a) + 1 || 99) - ((S.config.partOrder || []).indexOf(b) + 1 || 99));
   const T = swpTeams(), cnt = P => swpCount(P, T);
   openDlg(`<h2>연구개발 SW 보유 현황</h2><form class="form" data-form="pl-swx" style="grid-template-columns:1fr;width:min(720px,90vw)">
     <label class="field">대상 팀<div class="chk">${C.teams(S.people).map(t => `<label class="pc-chk" style="margin-right:12px"><input type="checkbox" name="team" value="${esc(t)}"${T.includes(t) ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div></label>
-    <div class="tw free"><table><thead><tr><th>구분</th><th>SW</th><th class="r">보유 수량</th><th>대상 파트</th><th class="r">인원</th></tr></thead><tbody>${cfg.map((c, i) => `<tr><td><input class="ci" name="a${i}" value="${esc(c.area)}" style="width:70px"></td><td><input class="ci" name="s${i}" value="${esc(c.sw)}" style="width:90px"></td><td class="r"><input class="ci num" type="number" min="0" name="n${i}" value="${c.n}" style="width:64px;text-align:right"></td><td style="white-space:normal">${parts.map(p => `<label class="pc-chk" style="margin-right:10px"><input type="checkbox" name="p${i}" value="${esc(p)}"${c.parts.includes(p) ? ' checked' : ''}> ${esc(p)}</label>`).join('')}</td><td class="r num">${cnt(c.parts)}명</td></tr>`).join('')}</tbody></table></div>
+    <div class="tw free"><table><thead><tr><th>구분</th><th>SW</th><th class="r">보유 수량</th><th class="c">인원 비교</th><th>대상 파트</th><th class="r">인원</th></tr></thead><tbody>${cfg.map((c, i) => `<tr><td><input class="ci" name="a${i}" value="${esc(c.area)}" style="width:70px"></td><td><input class="ci" name="s${i}" value="${esc(c.sw)}" style="width:90px"></td><td class="r"><input class="ci num" type="number" min="0" name="n${i}" value="${c.n}" style="width:64px;text-align:right"></td><td class="c"><input type="checkbox" name="c${i}"${c.cmp ? ' checked' : ''}></td><td style="white-space:normal">${parts.map(p => `<label class="pc-chk" style="margin-right:10px"><input type="checkbox" name="p${i}" value="${esc(p)}"${c.parts.includes(p) ? ' checked' : ''}> ${esc(p)}</label>`).join('')}</td><td class="r num">${cnt(c.parts)}명</td></tr>`).join('')}</tbody></table></div>
     <div class="actions"><span class="spacer"></span><button type="button" class="btn" data-act="close">닫기</button><button class="btn primary" type="submit">PDF 만들기</button></div></form>`, true);
 }
 document.addEventListener('submit', e => {
   const f = e.target; if (f.dataset?.form !== 'pl-swx') return; e.preventDefault(); if (!admin) return;
-  const fd = new FormData(f), cfg = SW0.map((d, i) => ({ sw: (fd.get('s' + i) || d.sw).trim(), area: (fd.get('a' + i) || d.area).trim(), n: +fd.get('n' + i) || 0, parts: fd.getAll('p' + i) }));
+  const fd = new FormData(f), cfg = SW0.map((d, i) => ({ sw: (fd.get('s' + i) || d.sw).trim(), area: (fd.get('a' + i) || d.area).trim(), n: +fd.get('n' + i) || 0, cmp: fd.get('c' + i) === 'on', parts: fd.getAll('p' + i) }));
   const T = fd.getAll('team'); LS.set('lab_swcfg', JSON.stringify(cfg)); LS.set('lab_swteams', JSON.stringify(T)); closeDlg(); exportSwpPdf(cfg, T);
 });
 function exportSwpPdf(cfg, T) {
   const w = window.open('', '_blank'); if (!w) { toast('팝업이 차단되어 있습니다. 이 사이트의 팝업을 허용해 주세요', true); return; }
-  const R = cfg.map(c => { const h = swpCount(c.parts, T); return { ...c, h, gap: c.n - h, rate: h ? c.n / h : 1 }; });
-  const H = R.reduce((a, r) => a + r.h, 0), N = R.reduce((a, r) => a + r.n, 0), short = R.reduce((a, r) => a + Math.max(0, -r.gap), 0), cov = R.reduce((a, r) => a + Math.min(r.n, r.h), 0);
-  const pc = x => `${Math.round(x * 100)}%`, st = r => r.gap < 0 ? `<span class="tg bad">부족 ${-r.gap}</span>` : r.gap > 0 ? `<span class="tg">여유 ${r.gap}</span>` : '<span class="tg ok">충족</span>';
+  const R = cfg.map(c => { const h = c.cmp ? swpCount(c.parts, T) : 0; return { ...c, h, gap: c.n - h, rate: h ? c.n / h : 1 }; }), RC = R.filter(r => r.cmp);
+  const H = RC.reduce((a, r) => a + r.h, 0), N = R.reduce((a, r) => a + r.n, 0), NC = RC.reduce((a, r) => a + r.n, 0), short = RC.reduce((a, r) => a + Math.max(0, -r.gap), 0), cov = RC.reduce((a, r) => a + Math.min(r.n, r.h), 0);
+  const pc = x => `${Math.round(x * 100)}%`, st = r => !r.cmp ? '<span class="tg">보유</span>' : r.gap < 0 ? `<span class="tg bad">부족 ${-r.gap}</span>` : r.gap > 0 ? `<span class="tg">여유 ${r.gap}</span>` : '<span class="tg ok">충족</span>';
   const p2 = x => String(x).padStart(2, '0'), now = new Date(), ds = `${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}`;
-  const cards = R.map(r => `<div class="fc"><div class="k">${esc(r.area)}${r.parts.length && r.parts.join() !== r.area ? ` · ${esc(r.parts.join(', '))}` : ''}</div><div class="sn">${esc(r.sw)}</div><div class="nums"><div><span>인원</span><b class="num">${r.h}<small>명</small></b></div><div><span>보유</span><b class="num">${r.n}<small>카피</small></b></div></div><div class="m"><i style="width:${Math.min(100, r.rate * 100)}%"></i></div><div class="d2"><span>보유율 <b>${pc(Math.min(1, r.rate))}</b></span>${st(r)}</div></div>`).join('');
-  const tr = R.map(r => `<tr><td><b>${esc(r.area)}</b></td><td>${esc(r.parts.join(', ') || '–')}</td><td class="r num">${r.h}</td><td><b>${esc(r.sw)}</b></td><td class="r num">${r.n}</td><td class="r num ${r.gap < 0 ? 'neg' : ''}">${r.gap > 0 ? '+' : ''}${r.gap}</td><td class="r num">${pc(Math.min(1, r.rate))}</td><td class="c">${st(r)}</td></tr>`).join('');
+  const cards = R.map(r => `<div class="fc"><div class="k">${esc(r.area)}${r.cmp && r.parts.length && r.parts.join() !== r.area ? ` · ${esc(r.parts.join(', '))}` : ''}</div><div class="sn">${esc(r.sw)}</div><div class="nums">${r.cmp ? `<div><span>인원</span><b class="num">${r.h}<small>명</small></b></div>` : ''}<div><span>보유</span><b class="num">${r.n}<small>카피</small></b></div></div>${r.cmp ? `<div class="m"><i style="width:${Math.min(100, r.rate * 100)}%"></i></div><div class="d2"><span>보유율 <b>${pc(Math.min(1, r.rate))}</b></span>${st(r)}</div>` : `<div class="m"></div><div class="d2"><span></span>${st(r)}</div>`}</div>`).join('');
+  const tr = R.map(r => r.cmp ? `<tr><td><b>${esc(r.area)}</b></td><td>${esc(r.parts.join(', ') || '–')}</td><td class="r num">${r.h}</td><td><b>${esc(r.sw)}</b></td><td class="r num">${r.n}</td><td class="r num ${r.gap < 0 ? 'neg' : ''}">${r.gap > 0 ? '+' : ''}${r.gap}</td><td class="r num">${pc(Math.min(1, r.rate))}</td><td class="c">${st(r)}</td></tr>` : `<tr><td><b>${esc(r.area)}</b></td><td>–</td><td class="r num">–</td><td><b>${esc(r.sw)}</b></td><td class="r num">${r.n}</td><td class="r num">–</td><td class="r num">–</td><td class="c">${st(r)}</td></tr>`).join('');
   w.document.open();
   w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>모듈개발연구소_연구개발SW_보유현황_${ds}</title>${[...document.querySelectorAll('link[rel=stylesheet]')].map(l => `<link rel="stylesheet" href="${l.href}">`).join('')}<style>
   @page{size:A4;margin:16mm 15mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -4342,7 +4343,7 @@ function exportSwpPdf(cfg, T) {
   .hd{border-bottom:2px solid #333;padding-bottom:12px;margin-bottom:20px}.org{font-size:11.5px;font-weight:700;color:#666;margin-bottom:5px}h1{margin:0;font-size:23px;letter-spacing:-.4px;color:#222}
   .sec{display:flex;align-items:baseline;gap:9px;margin:24px 0 12px;padding-bottom:7px;border-bottom:1px solid #ddd}.sec b{font-size:17px;color:#555;font-weight:800}.sec span{font-size:14.5px;font-weight:800}
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi{border:1px solid #ddd;border-top:3px solid #555;border-radius:8px;padding:12px 14px}.kpi .k{font-size:11px;color:#777}.kpi .v{font-size:25px;font-weight:700;margin-top:2px}.kpi .v small{font-size:12px;color:#777;font-weight:500;margin-left:3px}.kpi.bad{border-top-color:#b33}.kpi.bad .v{color:#b33}
-  .fcs{display:grid;grid-template-columns:repeat(${R.length},1fr);gap:10px}.fc{border:1px solid #ddd;border-top:3px solid #555;border-radius:8px;padding:13px 15px}
+  .fcs{display:grid;grid-template-columns:repeat(${Math.min(4, R.length)},1fr);gap:10px}.m:empty{background:none}.fc{border:1px solid #ddd;border-top:3px solid #555;border-radius:8px;padding:13px 15px}
   .fc .k{font-size:11px;color:#777;font-weight:600}.fc .sn{font-size:17px;font-weight:800;margin-top:6px}
   .nums{display:flex;gap:18px;margin-top:8px}.nums span{display:block;font-size:10.5px;color:#888}.nums b{font-size:25px;font-weight:700}.nums small{font-size:11.5px;color:#888;font-weight:500;margin-left:3px}
   .m{height:6px;background:#e6e6e6;border-radius:3px;margin-top:12px;overflow:hidden}.m i{display:block;height:100%;background:#555}
@@ -4353,11 +4354,11 @@ function exportSwpPdf(cfg, T) {
   .grp th{background:#444;color:#fff;text-align:center;padding:6px}
   </style></head><body><div class="pg">
   <div class="hd"><div class="org">금호HT 모듈개발연구소</div><h1>연구개발 SW 보유 현황</h1></div>
-  <div class="kpis"><div class="kpi"><div class="k">대상 인원</div><div class="v num">${H}<small>명</small></div></div><div class="kpi"><div class="k">보유 SW</div><div class="v num">${N}<small>카피 · ${R.length}종</small></div></div><div class="kpi"><div class="k">인원 대비 보유율</div><div class="v num">${pc(H ? cov / H : 1)}</div></div><div class="kpi${short ? ' bad' : ''}"><div class="k">부족 수량</div><div class="v num">${short}<small>카피</small></div></div></div>
+  <div class="kpis"><div class="kpi"><div class="k">대상 인원</div><div class="v num">${H}<small>명 · ${RC.map(r => esc(r.area)).join('·')}</small></div></div><div class="kpi"><div class="k">보유 SW</div><div class="v num">${N}<small>카피 · ${R.length}종</small></div></div><div class="kpi"><div class="k">인원 대비 보유율</div><div class="v num">${pc(H ? cov / H : 1)}</div></div><div class="kpi${short ? ' bad' : ''}"><div class="k">부족 수량</div><div class="v num">${short}<small>카피</small></div></div></div>
   <div class="sec"><b>01</b><span>파트별 보유 현황</span></div><div class="fcs">${cards}</div>
   <div class="sec"><b>02</b><span>파트별 상세</span></div>
   <table><thead><tr class="grp"><th colspan="3">인원</th><th colspan="5">보유 SW</th></tr><tr><th>구분</th><th>파트</th><th class="r">인원</th><th>SW</th><th class="r">보유 수량</th><th class="r">과부족</th><th class="r">보유율</th><th class="c">상태</th></tr></thead>
-  <tbody>${tr}</tbody><tfoot><tr><td colspan="2">합계</td><td class="r num">${H}</td><td>${R.length}종</td><td class="r num">${N}</td><td class="r num ${N - H < 0 ? 'neg' : ''}">${N - H > 0 ? '+' : ''}${N - H}</td><td class="r num">${pc(H ? cov / H : 1)}</td><td class="c">${short ? `<span class="tg bad">부족 ${short}</span>` : '<span class="tg ok">충족</span>'}</td></tr></tfoot></table>
+  <tbody>${tr}</tbody><tfoot><tr><td colspan="2">합계</td><td class="r num">${H}</td><td>${R.length}종</td><td class="r num">${N}</td><td class="r num ${NC - H < 0 ? 'neg' : ''}">${NC - H > 0 ? '+' : ''}${NC - H}</td><td class="r num">${pc(H ? cov / H : 1)}</td><td class="c">${short ? `<span class="tg bad">부족 ${short}</span>` : '<span class="tg ok">충족</span>'}</td></tr></tfoot></table>
   </div></body></html>`);
   w.document.close();
   setTimeout(() => { const f = w.document.fonts; (f && f.ready ? Promise.race([f.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => setTimeout(() => { w.focus(); w.print(); }, 300)); }, 150);
