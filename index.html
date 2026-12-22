@@ -686,7 +686,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 10:32</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 10:38</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -1535,15 +1535,28 @@ function freezeAuto() {
   rebuild(); render();
   if (n) toast(`기존 이수 현황 ${n}건(${ppl}명)을 이수 기록으로 정리했습니다`);
 }
+async function flushBatch(ks) {
+  if (flushBatch.on) return; flushBatch.on = true; ks.forEach(k => running.add(k)); busy++; syncUI();
+  try {
+    for (let i = 0; i < ks.length; i += 40) {
+      const part = ks.slice(i, i + 40), ops = part.map(k => ({ path: k, data: unsaved[k] }));
+      await api('put', { ops });
+      part.forEach((k, j) => { running.delete(k); if (JSON.stringify(unsaved[k]) === JSON.stringify(ops[j].data)) delete unsaved[k]; });
+      keepUnsaved(); lastSaved = new Date().toTimeString().slice(0, 5);
+    }
+  } catch (e) { writeErr(e); if (!retryT && !e.perm && !e.old) retryT = setTimeout(() => { retryT = null; flush(); }, 8000); }
+  ks.forEach(k => running.delete(k)); busy--; flushBatch.on = false; syncUI();
+}
 function flush(manual) {
   const ks = Object.keys(unsaved);
   if (!auth) return;
   if (!ks.length) { if (manual) toast('모두 저장되어 있습니다'); return; }
-  for (const k of ks) if (!pend.has(k) && !running.has(k)) { pend.set(k, unsaved[k]); pump(k); }
+  const free = ks.filter(k => !pend.has(k) && !running.has(k));
+  if (free.length > 3) flushBatch(free); else for (const k of free) { pend.set(k, unsaved[k]); pump(k); }
   if (manual) toast(`저장 안 된 ${ks.length}건을 저장하는 중입니다…`);
 }
 let oldWarned = 0;
-function writeErr(e) { if (e.auth) return; if (e.old) { if (Date.now() - oldWarned > 60000) { oldWarned = Date.now(); toast('서버(Code.gs)가 예전 버전이라 이 내용을 저장할 수 없습니다. Code.gs를 새 버전으로 배포해 주세요. 입력한 내용은 이 브라우저에 보관했다가 배포 후 다시 접속하면 저장됩니다.', true); } return; } toast((e.perm ? '저장할 권한이 없습니다: ' : '저장하지 못했습니다 (잠시 뒤 자동으로 다시 시도): ') + e.message, true); }
+function writeErr(e) { if (e.auth) return; if (e.old) { if (Date.now() - oldWarned > 60000) { oldWarned = Date.now(); toast('서버(Code.gs)가 예전 버전이라 이 내용을 저장할 수 없습니다. Code.gs를 새 버전으로 배포해 주세요. 입력한 내용은 이 브라우저에 보관했다가 배포 후 다시 접속하면 저장됩니다.', true); } return; } if (!e.perm) { if (Date.now() - (writeErr.t || 0) < 30000) return; writeErr.t = Date.now(); } toast((e.perm ? '저장할 권한이 없습니다: ' : '저장하지 못했습니다 (잠시 뒤 자동으로 다시 시도): ') + e.message, true); }
 window.addEventListener('beforeunload', e => { if (busy || Object.keys(unsaved).length) { e.preventDefault(); e.returnValue = ''; } });
 function syncUI() {
   const el = $('#sync'); if (!el) return;
@@ -2762,7 +2775,6 @@ function vDash(kind) {
     <div class="kpi edu"><span class="k">평균 필수 이수율</span><span class="v">${pct(es.avg)}</span></div>
     <div class="kpi edu"><span class="k">필수 교육 완료</span><span class="v">${es.full}<small>명</small></span></div>
     <div class="kpi edu"><span class="k">1인 평균 이수 시간</span><span class="v">${es.withT.length ? hh(es.withT.reduce((a, x) => a + x.e.dh, 0) / es.withT.length) : 0}<small>h / ${es.withT.length ? hh(es.withT.reduce((a, x) => a + x.e.th, 0) / es.withT.length) : 0}h</small></span></div>
-    <div class="kpi edu"><span class="k">총 이수 시간</span><span class="v">${hh(es.withT.reduce((a, x) => a + x.e.dh, 0))}<small>h</small></span></div>
   </div>`;
   // team table
   if (kind !== 'edu') {
@@ -2806,8 +2818,6 @@ function vDash(kind) {
     const svg = ring([{ v: r, color: col, title: `${name}: 필수 ${tot}건 중 ${dn}건 이수` }, { v: 1 - r, color: 'transparent' }], `${Math.round(r * 100)}<tspan class="du">%</tspan>`, '이수율', { round: r > 0 && r < 1 });
     return `<figure class="donut${gi === 0 ? ' all' : ''}">${svg}<figcaption><b>${esc(name)}</b><span>${L.length}명</span></figcaption>
       <div class="dleg"><div><span><i class="dg"></i>대상<em>${tot}</em></span><span${dn ? '' : ' class="z"'}><i style="background:${col}"></i>이수<em>${dn}</em></span></div><div><span${tot - dn ? '' : ' class="z"'}><i class="dg dd"></i>미이수<em>${tot - dn}</em></span><span${full ? '' : ' class="z"'}><i style="background:var(--dB)"></i>완료<em>${full}명</em></span></div></div></figure>`; }).join('')}</div></section>`;
-  const hrow = (name, L, sum) => { const th = L.reduce((a, x) => a + x.e.th, 0), dh = L.reduce((a, x) => a + x.e.dh, 0); return `<tr${sum ? ' class="sumrow"' : ''}><td>${esc(name)}</td><td class="r num">${L.length}</td><td class="r num">${hh(th)}</td><td class="r num">${hh(dh)}</td><td class="r num">${hh(th - dh)}</td><td>${meter(th ? dh / th : null)}</td><td class="r num">${L.length ? hh(dh / L.length) : 0}</td><td class="r num">${L.length ? hh(th / L.length) : 0}</td></tr>`; };
-  h += `<section class="card"><div class="head"><h2>팀별 교육 이수 시간</h2><span class="sub">필수 교육 기준</span></div><div class="tw free"><table><thead><tr><th>소속</th><th class="r">인원</th><th class="r">대상 시간</th><th class="r">이수 시간</th><th class="r">남은 시간</th><th>시간 이수율</th><th class="r">1인 평균 이수</th><th class="r">1인 평균 대상</th></tr></thead><tbody>${teams.map(t => [t, es.withT.filter(x => x.p.team === t)]).filter(([, L]) => L.length).map(([t, L]) => hrow(t, L)).join('')}${scoped ? '' : hrow('합계', es.withT, true)}</tbody></table></div></section>`;
   }
   // level criteria
   if (kind !== 'edu') h += `<section class="card"><div class="head"><h2>종합 Level 기준</h2><span class="sub" style="margin-right:14px">직급별 체류기간 ${STAY.map(([r, y]) => `${r} ${y}년`).join(' · ')}</span><span class="sub">Knowledge 50 + Skill 50 = 100점 · 등급 반영률 ${S.config.grades.slice().reverse().map(g => `${g.g} ${Math.round(g.step / S.config.grades.length * 100)}%`).join(' · ')}</span></div>
@@ -2901,6 +2911,7 @@ function vEduBody() {
     <button type="button" data-act="emode" data-v="curri" aria-pressed="${ui.eduMode === 'curri'}">교육 커리큘럼</button>
     <button type="button" data-act="emode" data-v="guide" aria-pressed="${ui.eduMode === 'guide'}">교육 가이드</button>
     <button type="button" data-act="emode" data-v="matrix" aria-pressed="${ui.eduMode === 'matrix'}">부서별 수료 현황</button>
+    <button type="button" data-act="emode" data-v="hours" aria-pressed="${ui.eduMode === 'hours'}">개인별 이수 시간</button>
     <button type="button" data-act="emode" data-v="records" aria-pressed="${ui.eduMode === 'records'}">이수 기록</button>${canSet() ? `<button type="button" data-act="emode" data-v="set" aria-pressed="${ui.eduMode === 'set'}">기준 정보</button>` : ''}</div>`;
   if (ui.eduMode === 'set' && !canSet()) ui.eduMode = 'sum';
   if (ui.eduMode === 'sum') return h + '</div>' + vDash('edu');
@@ -2945,6 +2956,21 @@ function vEduBody() {
       h += '</tr>';
     });
     h += `</tbody></table></div></section>`;
+    return h;
+  }
+  if (ui.eduMode === 'hours') {
+    const yr = ui.eduYear || new Date().getFullYear(), es = eduStats(), teams = C.teams(es.ppl.map(x => x.p));
+    if (ui.team && !teams.includes(ui.team)) ui.team = '';
+    h += `<label class="field"><span>소속</span><select class="ci" data-act="f-team"><option value="">전체</option>${teams.map(t => `<option${t === ui.team ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <label class="field"><span>검색</span><input class="ci" data-act="f-q" value="${esc(ui.q)}" placeholder="이름"></label></div>`;
+    const L = es.ppl.filter(x => (!ui.team || x.p.team === ui.team) && (!ui.q || x.p.name.includes(ui.q.trim())));
+    const own = p => Object.entries(S.edu[p.id] || {}).filter(([, r]) => r && !r.x).map(([cid]) => S.courses.find(c => c.id === cid)).filter(Boolean);
+    const R = L.map(({ p, e }) => { const o = own(p); return { p, e, on: o.length, oh: o.reduce((a, c) => a + C.hrs(c), 0) }; });
+    const avg = k => R.length ? hh(R.reduce((a, x) => a + k(x), 0) / R.length) : 0;
+    h += `<div class="kpis"><div class="kpi edu"><span class="k">대상 인원</span><span class="v">${R.length}<small>명</small></span></div><div class="kpi edu"><span class="k">1인 평균 수강 시간</span><span class="v">${avg(x => x.oh)}<small>h</small></span></div><div class="kpi edu"><span class="k">1인 평균 이수 시간</span><span class="v">${avg(x => x.e.dh)}<small>h / ${avg(x => x.e.th)}h</small></span></div></div>`;
+    h += `<section class="card"><div class="head"><h2>${yr}년 개인별 교육 이수 시간</h2><span class="sub">${R.length}명</span></div><div class="tw"><table><thead><tr><th class="c">No</th><th>이름</th><th>소속</th><th>직급</th><th>상세부서</th><th class="r">수강 과목</th><th class="r">수강 시간</th><th class="r">필수 대상 시간</th><th class="r">필수 이수 시간</th><th>시간 이수율</th><th class="r">선택 이수 시간</th></tr></thead><tbody>
+    ${R.map((x, i) => `<tr><td class="c num muted">${i + 1}</td><td><button class="link" data-act="person-edu" data-id="${x.p.id}" type="button">${esc(x.p.name)}</button></td><td>${esc(x.p.team)}</td><td>${esc(x.p.rank)}</td><td>${esc(x.p.eduDept || '–')}</td><td class="r num">${x.on}</td><td class="r num"><b>${hh(x.oh)}</b>h</td><td class="r num">${hh(x.e.th)}h</td><td class="r num">${hh(x.e.dh)}h</td><td>${meter(x.e.th ? x.e.dh / x.e.th : null)}</td><td class="r num">${hh(x.e.eh)}h</td></tr>`).join('')}
+    </tbody></table></div></section>`;
     return h;
   }
   if (ui.eduMode === 'records') {
@@ -3029,17 +3055,17 @@ function personEdu(pid) {
   const p = S.people.find(x => x.id === pid); if (!p) return;
   const e = C.edu(p), cmap = S.courses;
   const req = cmap.filter(c => C.cell(c, p).target || (c.type === '필수' && (S.edu[p.id] || {})[c.id])), el = cmap.filter(c => c.type === '선택' && (S.edu[p.id] || {})[c.id]);
-  const rows = req.map(c => { const x = C.cell(c, p); return `<tr><td class="l">${esc(c.name)}</td><td>${esc(c.dept)}</td><td class="c num">${C.cStage(c)}</td><td class="c">${x.mark ? `<span class="pill ok">이수</span>` : '<span class="pill miss">미이수</span>'}</td>${canP(p) ? `<td>${x.mark === '◎' ? `<button type="button" class="btn sm" data-act="toggle-rec" data-p="${p.id}" data-c="${c.id}" >미이수로</button>` : x.ex ? `<button type="button" class="btn sm" data-act="toggle-rec" data-p="${p.id}" data-c="${c.id}">이수로</button>` : x.rec ? `<button type="button" class="btn sm danger" data-act="dlg-del-rec" data-p="${p.id}" data-c="${c.id}">취소</button>` : `<button type="button" class="btn sm" data-act="dlg-add-rec" data-p="${p.id}" data-c="${c.id}">이수</button>`}</td>` : ''}</tr>`; }).join('');
+  const rows = req.map(c => { const x = C.cell(c, p); return `<tr><td class="l">${esc(c.name)}</td><td>${esc(c.dept)}</td><td class="c num">${C.cStage(c)}</td><td class="r num">${hh(C.hrs(c))}h</td><td class="c">${x.mark ? `<span class="pill ok">이수</span>` : '<span class="pill miss">미이수</span>'}</td>${canP(p) ? `<td>${x.mark === '◎' ? `<button type="button" class="btn sm" data-act="toggle-rec" data-p="${p.id}" data-c="${c.id}" >미이수로</button>` : x.ex ? `<button type="button" class="btn sm" data-act="toggle-rec" data-p="${p.id}" data-c="${c.id}">이수로</button>` : x.rec ? `<button type="button" class="btn sm danger" data-act="dlg-del-rec" data-p="${p.id}" data-c="${c.id}">취소</button>` : `<button type="button" class="btn sm" data-act="dlg-add-rec" data-p="${p.id}" data-c="${c.id}">이수</button>`}</td>` : ''}</tr>`; }).join('');
   openDlg(`<div class="head"><h2>${esc(p.name)}</h2><span class="sub">${esc(p.team)} · ${esc(p.rank)} · ${esc(p.eduDept)} (교육분야 ${esc(e.field || '-')}, ${e.stage ?? '-'}단계)</span><span class="spacer"></span><button type="button" class="btn sm" data-act="close">닫기</button></div>
-   <div class="kpis"><div class="kpi edu"><span class="k">필수 대상</span><span class="v">${e.target}</span></div><div class="kpi edu"><span class="k">필수 이수</span><span class="v">${e.done}</span></div><div class="kpi edu"><span class="k">이수율</span><span class="v">${pct(e.rate)}</span></div><div class="kpi edu"><span class="k">선택 이수</span><span class="v">${e.elective}</span></div></div>
-   <h3 style="font-size:14px">필수 교육</h3><div class="tw free"><table><thead><tr><th>교육명</th><th>부서</th><th class="c">단계</th><th class="c">상태</th>${canP(p) ? '<th></th>' : ''}</tr></thead><tbody>${rows || '<tr><td colspan="6" class="muted">필수 대상 교육이 없습니다</td></tr>'}</tbody></table></div>
-   <h3 style="font-size:14px">선택 교육 이수</h3><div class="chk">${el.map(c => `<span class="tag ok">${esc(c.name)}${canP(p) ? ` <button type="button" class="btn sm danger" style="padding:0 4px" data-act="dlg-del-rec" data-p="${p.id}" data-c="${c.id}" aria-label="${esc(c.name)} 삭제">×</button>` : ''}</span>`).join('') || '<span class="muted small">없음</span>'}</div>
+   <div class="kpis"><div class="kpi edu"><span class="k">필수 대상</span><span class="v">${e.target}</span></div><div class="kpi edu"><span class="k">필수 이수</span><span class="v">${e.done}</span></div><div class="kpi edu"><span class="k">이수율</span><span class="v">${pct(e.rate)}</span></div><div class="kpi edu"><span class="k">선택 이수</span><span class="v">${e.elective}</span></div><div class="kpi edu"><span class="k">이수 시간</span><span class="v">${hh(e.dh + e.eh)}<small>h</small></span><span class="d">필수 ${hh(e.dh)} / ${hh(e.th)}h · 선택 ${hh(e.eh)}h</span></div></div>
+   <h3 style="font-size:14px">필수 교육</h3><div class="tw free"><table><thead><tr><th>교육명</th><th>부서</th><th class="c">단계</th><th class="r">시간</th><th class="c">상태</th>${canP(p) ? '<th></th>' : ''}</tr></thead><tbody>${rows || '<tr><td colspan="6" class="muted">필수 대상 교육이 없습니다</td></tr>'}</tbody></table></div>
+   <h3 style="font-size:14px">선택 교육 이수</h3><div class="chk">${el.map(c => `<span class="tag ok">${esc(c.name)} ${hh(C.hrs(c))}h${canP(p) ? ` <button type="button" class="btn sm danger" style="padding:0 4px" data-act="dlg-del-rec" data-p="${p.id}" data-c="${c.id}" aria-label="${esc(c.name)} 삭제">×</button>` : ''}</span>`).join('') || '<span class="muted small">없음</span>'}</div>
    ${canP(p) ? `<form class="form" data-form="rec" data-dlg="${p.id}"><input type="hidden" name="p" value="${p.id}"><label class="field">교육 추가<select name="c" required><option value="">선택</option>${courseOpts(null, c => !(S.edu[p.id] || {})[c.id])}</select></label><label class="field">비고<input name="n" value="이수 완료"></label><div><button class="btn primary" type="submit">등록</button></div></form>` : ''}`, true);
 }
 function initHours() {
   const L = S.courses.filter(c => c.hours == null || c.hours === ''); if (!L.length || !C) return;
-  for (const c of L) { c.hours = estHrs(c, C.cStage(c)); const { id, ...doc } = c; put('courses/' + id, doc); }
-  rebuild(); toast(`교육시간 ${L.length}과목을 반영했습니다`);
+  const ops = L.map(c => { c.hours = estHrs(c, C.cStage(c)); const { id, ...doc } = c; return { path: 'courses/' + id, data: doc }; });
+  rebuild(); putBatch(ops).then(() => toast(`교육시간 ${L.length}과목을 반영했습니다`)).catch(e => { ops.forEach(o => { unsaved[o.path] = o.data; }); keepUnsaved(); writeErr(e); });
 }
 const hh = v => `${Math.round((+v || 0) * 10) / 10}`;
 function courseDialog(id) {
@@ -4423,7 +4449,7 @@ function exportEduPdf() {
       const miss = p => S.courses.filter(c => { const x = C.cell(c, p); return x.target && !x.mark; }).map(c => c.name);
       const bar = r => `<span class="pbar"><i style="width:${Math.round((r || 0) * 100)}%;background:${r >= 1 ? 'var(--dB)' : r < .5 ? 'var(--dX)' : 'var(--dC)'}"></i></span><b class="num">${Math.round((r || 0) * 100)}%</b>`;
       ppl = teams.map(t => { const L = es.withT.filter(x => x.p.team === t), tot = L.reduce((a, x) => a + x.e.target, 0), dn = L.reduce((a, x) => a + x.e.done, 0), full = L.filter(x => x.e.rate >= 1).length, th = L.reduce((a, x) => a + x.e.th, 0), dh = L.reduce((a, x) => a + x.e.dh, 0);
-        return [t, `<section class="card"><div class="head"><h2>${esc(t)}</h2><span class="sub">${L.length}명 · 대상 ${tot}건 · 이수 ${dn}건 · 이수율 ${tot ? Math.round(dn / tot * 100) : 0}% · 이수 시간 ${hh(dh)} / ${hh(th)}h · 완료 ${full}명</span></div><div class="tw free"><table class="ptbl"><thead><tr><th class="c">No</th><th>이름</th><th>직급</th><th>상세부서</th><th>직급 단계</th><th class="r">대상</th><th class="r">이수</th><th>이수율</th><th class="r">이수 시간</th><th class="l">미이수 교육</th></tr></thead><tbody>${L.map(({ p, e }, k) => { const m = miss(p); return `<tr><td class="c num muted">${k + 1}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.rank)}</td><td>${esc(p.eduDept || '–')}</td><td>${esc(stLb(e.stage))}</td><td class="r num">${e.target}</td><td class="r num">${e.done}</td><td>${bar(e.rate)}</td><td class="r num">${hh(e.dh)} / ${hh(e.th)}h</td><td class="l mi">${m.length ? m.map(esc).join(', ') : '<span class="okt">이수 완료</span>'}</td></tr>`; }).join('')}</tbody></table></div></section>`]; });
+        return [t, `<section class="card"><div class="head"><h2>${esc(t)}</h2><span class="sub">${L.length}명 · 대상 ${tot}건 · 이수 ${dn}건 · 이수율 ${tot ? Math.round(dn / tot * 100) : 0}% · 완료 ${full}명</span></div><div class="tw free"><table class="ptbl"><thead><tr><th class="c">No</th><th>이름</th><th>직급</th><th>상세부서</th><th>직급 단계</th><th class="r">대상</th><th class="r">이수</th><th>이수율</th><th class="r">이수 시간</th><th class="l">미이수 교육</th></tr></thead><tbody>${L.map(({ p, e }, k) => { const m = miss(p); return `<tr><td class="c num muted">${k + 1}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.rank)}</td><td>${esc(p.eduDept || '–')}</td><td>${esc(stLb(e.stage))}</td><td class="r num">${e.target}</td><td class="r num">${e.done}</td><td>${bar(e.rate)}</td><td class="r num">${hh(e.dh)} / ${hh(e.th)}h</td><td class="l mi">${m.length ? m.map(esc).join(', ') : '<span class="okt">이수 완료</span>'}</td></tr>`; }).join('')}</tbody></table></div></section>`]; });
     });
   } finally { ui.curPerson = keep; }
   const now = new Date(), p2 = x => String(x).padStart(2, '0'), ds = `${now.getFullYear()}.${p2(now.getMonth() + 1)}.${p2(now.getDate())}`, yr = ui.eduYear || now.getFullYear();
