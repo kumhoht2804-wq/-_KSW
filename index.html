@@ -548,6 +548,7 @@ body.dense .toolbar{gap:8px}
 .plrx{color:var(--bad,#c0392b);font-weight:600}s.plrx{font-weight:400}.plrs{color:var(--muted);margin:0 2px}.plmiss{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px}.plmiss b{margin-right:4px}.plmiss em{font-style:normal;color:var(--muted)}
 .pfbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.pfw{position:relative}.pfdd{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13px;color:var(--text);cursor:pointer}.pfdd:hover{border-color:#b9c3d0}.pfdd.on{border-color:var(--accent);color:var(--accent);font-weight:700}.pfdd b{background:var(--accent);color:#fff;border-radius:999px;padding:1px 8px;font-size:11.5px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfdd .car{font-size:10px;color:var(--muted)}.pfpop{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:190px;max-height:320px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,30,50,.14);padding:6px}.pfop{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap}.pfop:hover{background:#f3f6fa}.pfop{width:100%;border:0;background:none;font:inherit;text-align:left;color:var(--text)}.pfop .ck{width:15px;height:15px;border:1.5px solid #b9c3d0;border-radius:4px;flex:none;position:relative}.pfop[aria-pressed=true] .ck{background:var(--accent);border-color:var(--accent)}.pfop[aria-pressed=true] .ck::after{content:'';position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.pfop span{flex:1}.pfop em{font-style:normal;font-size:11px;color:var(--muted)}.pfx{display:block;width:100%;margin-top:4px;border:0;border-top:1px solid var(--line);background:none;padding:7px 8px 3px;font:inherit;font-size:12px;color:var(--muted);text-align:left;cursor:pointer}.pfn{font-size:13px;font-weight:700;margin-left:4px}.pfbtn.on{border-color:var(--accent);color:var(--accent);font-weight:700}
 .hc-hrs{margin-left:12px;padding-left:12px;border-left:1px solid var(--line);font-size:12.5px;color:var(--muted);white-space:nowrap}.hc-hrs b{color:var(--text);font-size:14px;font-variant-numeric:tabular-nums}
+.yh.lo{color:var(--bad)}.yh.ok{color:var(--ok)}.yh.hi{color:var(--accent)}.kpi .v.lo{color:var(--bad)}.kpi .v.ok{color:var(--ok)}.ybar{position:relative;display:block;height:8px;background:var(--sunk);border-radius:4px}.ybar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--bad)}.ybar i.ok{background:var(--ok)}.ybar i.hi{background:var(--accent)}.ybar em{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted);opacity:.6}
 .plnt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#eef1f5;color:#4a5566;vertical-align:1px}.plnt.del{background:#fdecec;color:#c0392b}.pldelr td{opacity:.55}.dvside .plset{display:flex;margin:12px 0 4px}.dvside .plset button{flex:1}
 .pltr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#efe9fb;color:#6a3fb5;vertical-align:1px}
 .pltbl tr.plo td:first-child{box-shadow:inset 3px 0 0 #9b7be0}
@@ -687,7 +688,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 15:58</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 16:05</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -2610,6 +2611,7 @@ document.addEventListener('change', e => {
   else if (a === 'pl-pickgrp') { (PL.vis || []).filter(([l]) => l === e.target.dataset.v).forEach(([, k]) => e.target.checked ? PL.pick.add(k) : PL.pick.delete(k)); render(); }
   else if (a === 'pl-merge-keep') { const i = e.target.form && e.target.form.elements.l2; if (i) i.value = e.target.dataset.l2; }
   else if (a === 'pl-dept') { PL.dept = e.target.value; render(); }
+  else if (a === 'calib-t') { ui.calibT = Math.max(10, +e.target.value || 55); calibDialog(); }
   else if (a === 'pl-pj') { PL.pj = e.target.value; render(); }
   else if (a === 'pl-pj-set' && plEd()) { const p = plProjects().find(x => x.id === PL.pj); if (p) { p.set = e.target.value; p.sel = []; PL.l1 = ''; PL.dept = ''; plPjSave(p); render(); } }
   else if (a === 'pl-pj-opt' && plEd()) { const p = plProjects().find(x => x.id === PL.pj); if (p) { p.opt = e.target.checked; plPjSave(p); render(); } }
@@ -2624,7 +2626,8 @@ document.addEventListener('input', e => {
   clearTimeout(PL.qt); const v = e.target.value; PL.qt = setTimeout(() => { PL.q = v; render(); const i = document.querySelector('[data-act="pl-q"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 200);
 });
 document.addEventListener('submit', e => {
-  const f = e.target, k = f.dataset?.form; if (k !== 'pl-paste' && k !== 'pl-row' && k !== 'pl-pj' && k !== 'pl-form' && k !== 'pl-merge' && k !== 'pl-role') return;
+  const f = e.target, k = f.dataset?.form; if (k === 'pl-calib') { e.preventDefault(); if (!admin || !ui.calibR) return; const H = ui.calibR.H, ops = []; for (const c of S.courses) if (H[c.id] !== C.hrs(c)) { c.hours = H[c.id]; const { id, ...doc } = c; ops.push({ path: 'courses/' + id, data: doc }); } closeDlg(); rebuild(); render(); putBatch(ops).then(() => toast(`교육시간 ${ops.length}과목을 반영했습니다`)).catch(x => { ops.forEach(o => { unsaved[o.path] = o.data; }); keepUnsaved(); writeErr(x); }); return; }
+  if (k !== 'pl-paste' && k !== 'pl-row' && k !== 'pl-pj' && k !== 'pl-form' && k !== 'pl-merge' && k !== 'pl-role') return;
   e.preventDefault(); if (!(admin || (k === 'pl-pj' && plEd()))) return;
   const v = Object.fromEntries(new FormData(f));
   if (k === 'pl-role') {
@@ -2775,7 +2778,7 @@ function vDash(kind) {
     <div class="kpi edu"><span class="k">교육 대상</span><span class="v">${es.ppl.length}<small>명</small></span></div>
     <div class="kpi edu"><span class="k">평균 필수 이수율</span><span class="v">${pct(es.avg)}</span></div>
     <div class="kpi edu"><span class="k">필수 교육 완료</span><span class="v">${es.full}<small>명</small></span></div>
-    <div class="kpi edu"><span class="k">1인 평균 이수 시간</span><span class="v">${es.withT.length ? hh(es.withT.reduce((a, x) => a + x.e.dh, 0) / es.withT.length) : 0}<small>h / ${es.withT.length ? hh(es.withT.reduce((a, x) => a + x.e.th, 0) / es.withT.length) : 0}h</small></span></div>
+    ${(() => { const y = ui.eduYear ? +ui.eduYear : new Date().getFullYear(), L = es.ppl, a = L.length ? L.reduce((t, x) => t + yrHours(x.p, y).h, 0) / L.length : 0; return `<div class="kpi edu"><span class="k">${y}년 1인 평균 교육시간</span><span class="v ${bandCls(a)}">${hh(a)}<small>h / 목표 ${EDU_T[0]}~${EDU_T[1]}h</small></span></div>`; })()}
   </div>`;
   // team table
   if (kind !== 'edu') {
@@ -2960,17 +2963,16 @@ function vEduBody() {
     return h;
   }
   if (ui.eduMode === 'hours') {
-    const yr = ui.eduYear || new Date().getFullYear(), es = eduStats(), teams = C.teams(es.ppl.map(x => x.p));
+    const yr = ui.eduYear ? +ui.eduYear : new Date().getFullYear(), es = eduStats(), teams = C.teams(es.ppl.map(x => x.p));
     if (ui.team && !teams.includes(ui.team)) ui.team = '';
     h += `<label class="field"><span>소속</span><select class="ci" data-act="f-team"><option value="">전체</option>${teams.map(t => `<option${t === ui.team ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
-    <label class="field"><span>검색</span><input class="ci" data-act="f-q" value="${esc(ui.q)}" placeholder="이름"></label></div>`;
+    <label class="field"><span>검색</span><input class="ci" data-act="f-q" value="${esc(ui.q)}" placeholder="이름"></label><span class="spacer"></span>${admin && !ui.eduYear ? '<button type="button" class="btn" data-act="calib">교육시간 맞추기</button>' : ''}</div>`;
     const L = es.ppl.filter(x => (!ui.team || x.p.team === ui.team) && (!ui.q || x.p.name.includes(ui.q.trim())));
-    const own = p => Object.entries(S.edu[p.id] || {}).filter(([, r]) => r && !r.x).map(([cid]) => S.courses.find(c => c.id === cid)).filter(Boolean);
-    const R = L.map(({ p, e }) => { const o = own(p); return { p, e, on: o.length, oh: o.reduce((a, c) => a + C.hrs(c), 0) }; });
-    const avg = k => R.length ? hh(R.reduce((a, x) => a + k(x), 0) / R.length) : 0;
-    h += `<div class="kpis"><div class="kpi edu"><span class="k">대상 인원</span><span class="v">${R.length}<small>명</small></span></div><div class="kpi edu"><span class="k">1인 평균 수강 시간</span><span class="v">${avg(x => x.oh)}<small>h</small></span></div><div class="kpi edu"><span class="k">1인 평균 이수 시간</span><span class="v">${avg(x => x.e.dh)}<small>h / ${avg(x => x.e.th)}h</small></span></div></div>`;
-    h += `<section class="card"><div class="head"><h2>${yr}년 개인별 교육 이수 시간</h2><span class="sub">${R.length}명</span></div><div class="tw"><table><thead><tr><th class="c">No</th><th>이름</th><th>소속</th><th>직급</th><th>상세부서</th><th class="r">수강 과목</th><th class="r">수강 시간</th><th class="r">필수 대상 시간</th><th class="r">필수 이수 시간</th><th>시간 이수율</th><th class="r">선택 이수 시간</th></tr></thead><tbody>
-    ${R.map((x, i) => `<tr><td class="c num muted">${i + 1}</td><td><button class="link" data-act="person-edu" data-id="${x.p.id}" type="button">${esc(x.p.name)}</button></td><td>${esc(x.p.team)}</td><td>${esc(x.p.rank)}</td><td>${esc(x.p.eduDept || '–')}</td><td class="r num">${x.on}</td><td class="r num"><b>${hh(x.oh)}</b>h</td><td class="r num">${hh(x.e.th)}h</td><td class="r num">${hh(x.e.dh)}h</td><td>${meter(x.e.th ? x.e.dh / x.e.th : null)}</td><td class="r num">${hh(x.e.eh)}h</td></tr>`).join('')}
+    const R = L.map(({ p, e }) => { const o = yrHours(p, yr); return { p, e, on: o.n, oh: o.h }; });
+    const avg = R.length ? R.reduce((a, x) => a + x.oh, 0) / R.length : 0, inb = R.filter(x => bandCls(x.oh) !== 'lo').length;
+    h += `<div class="kpis"><div class="kpi edu"><span class="k">대상 인원</span><span class="v">${R.length}<small>명</small></span></div><div class="kpi edu"><span class="k">1인 평균 교육시간</span><span class="v ${bandCls(avg)}">${hh(avg)}<small>h / 목표 ${EDU_T[0]}~${EDU_T[1]}h</small></span></div><div class="kpi edu"><span class="k">목표 달성 (${EDU_T[0]}h 이상)</span><span class="v">${inb}<small>명 / ${R.length}명</small></span></div><div class="kpi edu"><span class="k">시간 기준 이수율</span><span class="v">${pct(R.reduce((a, x) => a + x.e.th, 0) ? R.reduce((a, x) => a + x.e.dh, 0) / R.reduce((a, x) => a + x.e.th, 0) : null)}</span></div></div>`;
+    h += `<section class="card"><div class="head"><h2>${yr}년 개인별 교육 이수 시간</h2><span class="sub">${R.length}명</span></div><div class="tw"><table><thead><tr><th class="c">No</th><th>이름</th><th>소속</th><th>직급</th><th>상세부서</th><th class="r">${yr}년 이수 과목</th><th class="r">${yr}년 교육시간</th><th style="min-width:160px">목표 ${EDU_T[0]}~${EDU_T[1]}h</th><th class="r">필수 이수 / 대상</th><th>시간 이수율</th></tr></thead><tbody>
+    ${R.map((x, i) => `<tr><td class="c num muted">${i + 1}</td><td><button class="link" data-act="person-edu" data-id="${x.p.id}" type="button">${esc(x.p.name)}</button></td><td>${esc(x.p.team)}</td><td>${esc(x.p.rank)}</td><td>${esc(x.p.eduDept || '–')}</td><td class="r num">${x.on}</td><td class="r num"><b class="yh ${bandCls(x.oh)}">${hh(x.oh)}</b>h</td><td><span class="ybar"><i class="${bandCls(x.oh)}" style="width:${Math.min(100, x.oh / (EDU_T[1] * 1.25) * 100)}%"></i><em style="left:${EDU_T[0] / (EDU_T[1] * 1.25) * 100}%"></em><em style="left:${EDU_T[1] / (EDU_T[1] * 1.25) * 100}%"></em></span></td><td class="r num">${hh(x.e.dh)} / ${hh(x.e.th)}h</td><td>${meter(x.e.th ? x.e.dh / x.e.th : null)}</td></tr>`).join('')}
     </tbody></table></div></section>`;
     return h;
   }
@@ -2998,8 +3000,8 @@ function vEduBody() {
   const rows = S.courses.filter(c => (!ui.guideDept || c.dept === ui.guideDept) && (!ui.guideType || c.type === ui.guideType) && (!ui.q || c.name.includes(ui.q)));
   const cnt = cid => Object.values(S.edu).filter(m => m[cid] && !m[cid].x).length;
   const anyPurpose = rows.some(c => c.purpose);
-  h += `<section class="card"><div class="head"><h2>연구소 교육 가이드</h2><span class="sub">필수 ${S.courses.filter(c => c.type === '필수').length}건 · 선택 ${S.courses.filter(c => c.type === '선택').length}건</span></div><div class="tw"><table><thead><tr><th class="c">No</th><th>교육내용</th>${anyPurpose ? '<th>교육목적</th>' : ''}<th>부서</th><th>직급</th><th class="c">단계</th><th class="c">구분</th><th class="c">교육 방식</th><th class="r">교육시간</th><th>담당강사</th><th class="c">교안</th><th class="r">이수 인원</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>
-  ${rows.map((c, i) => { const st = C.cStage(c); return `<tr><td class="c num muted">${i + 1}</td><td class="l"><b>${esc(c.name)}</b></td>${anyPurpose ? `<td class="muted l" style="white-space:normal">${esc(c.purpose)}</td>` : ''}<td>${esc(c.dept)}</td><td>${esc(c.rank)}</td><td class="c num">${st == null ? '<span class="tag bad">직급 표기 확인</span>' : st || '–'}</td><td class="c"><span class="tag ${c.type === '필수' ? 'ok' : ''}">${esc(c.type || '미지정')}</span></td><td class="c">${dvBadge(c) || '<span class="muted">–</span>'}</td><td class="r num">${hh(C.hrs(c))}h</td><td>${c.delivery === '사내' ? esc(c.teacher || '미정') : '<span class="muted">–</span>'}</td><td class="c">${hasMat(c) ? `<button type="button" class="btn sm" data-act="course-info" data-id="${c.id}">보기</button>` : '<span class="muted">–</span>'}</td><td class="r num">${cnt(c.id)}</td>${admin ? `<td><button type="button" class="btn sm" data-act="course-edit" data-id="${c.id}">수정</button></td>` : ''}</tr>`; }).join('')}
+  h += `<section class="card"><div class="head"><h2>연구소 교육 가이드</h2><span class="sub">필수 ${S.courses.filter(c => c.type === '필수').length}건 · 선택 ${S.courses.filter(c => c.type === '선택').length}건</span></div><div class="tw"><table><thead><tr><th class="c">No</th><th>교육내용</th>${anyPurpose ? '<th>교육목적</th>' : ''}<th>부서</th><th>직급</th><th class="c">단계</th><th class="c">구분</th><th class="c">교육 방식</th><th class="r">교육시간</th><th>담당강사</th><th class="c">교안</th><th class="r">대상 인원</th><th class="r">이수 인원</th><th>도달율</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>
+  ${rows.map((c, i) => { const st = C.cStage(c); return `<tr><td class="c num muted">${i + 1}</td><td class="l"><b>${esc(c.name)}</b></td>${anyPurpose ? `<td class="muted l" style="white-space:normal">${esc(c.purpose)}</td>` : ''}<td>${esc(c.dept)}</td><td>${esc(c.rank)}</td><td class="c num">${st == null ? '<span class="tag bad">직급 표기 확인</span>' : st || '–'}</td><td class="c"><span class="tag ${c.type === '필수' ? 'ok' : ''}">${esc(c.type || '미지정')}</span></td><td class="c">${dvBadge(c) || '<span class="muted">–</span>'}</td><td class="r num">${hh(C.hrs(c))}h</td><td>${c.delivery === '사내' ? esc(c.teacher || '미정') : '<span class="muted">–</span>'}</td><td class="c">${hasMat(c) ? `<button type="button" class="btn sm" data-act="course-info" data-id="${c.id}">보기</button>` : '<span class="muted">–</span>'}</td>${(() => { const T = S.people.filter(p => eduActive(p) && C.cell(c, p).target), dn = T.filter(p => C.cell(c, p).mark).length; return `<td class="r num">${T.length || '–'}</td><td class="r num">${cnt(c.id)}</td><td>${T.length ? meter(dn / T.length) : '<span class="muted">–</span>'}</td>`; })()}${admin ? `<td><button type="button" class="btn sm" data-act="course-edit" data-id="${c.id}">수정</button></td>` : ''}</tr>`; }).join('')}
   </tbody></table></div></section>`;
   return h;
 }
@@ -3049,6 +3051,7 @@ function recForm(pid) {
 }
 function setRec(pid, cid, rec) {
   const m = { ...(S.edu[pid] || {}) };
+  if (rec && !rec.x && !rec.y) rec = { ...rec, y: new Date().getFullYear() };
   if (rec) m[cid] = rec; else delete m[cid];
   S.edu[pid] = m; put('edu/' + pid, { r: m }); render();
 }
@@ -3062,6 +3065,34 @@ function personEdu(pid) {
    <h3 style="font-size:14px">필수 교육</h3><div class="tw free"><table><thead><tr><th>교육명</th><th>부서</th><th class="c">단계</th><th class="r">시간</th><th class="c">상태</th>${canP(p) ? '<th></th>' : ''}</tr></thead><tbody>${rows || '<tr><td colspan="6" class="muted">필수 대상 교육이 없습니다</td></tr>'}</tbody></table></div>
    <h3 style="font-size:14px">선택 교육 이수</h3><div class="chk">${el.map(c => `<span class="tag ok">${esc(c.name)} ${hh(C.hrs(c))}h${canP(p) ? ` <button type="button" class="btn sm danger" style="padding:0 4px" data-act="dlg-del-rec" data-p="${p.id}" data-c="${c.id}" aria-label="${esc(c.name)} 삭제">×</button>` : ''}</span>`).join('') || '<span class="muted small">없음</span>'}</div>
    ${canP(p) ? `<form class="form" data-form="rec" data-dlg="${p.id}"><input type="hidden" name="p" value="${p.id}"><label class="field">교육 추가<select name="c" required><option value="">선택</option>${courseOpts(null, c => !(S.edu[p.id] || {})[c.id])}</select></label><label class="field">비고<input name="n" value="이수 완료"></label><div><button class="btn primary" type="submit">등록</button></div></form>` : ''}`, true);
+}
+const EDU_Y0 = 2026, EDU_T = [50, 60];
+const recY = r => +(r && r.y) || EDU_Y0;
+function yrHours(p, y, H) { let n = 0, h = 0; for (const [cid, r] of Object.entries(S.edu[p.id] || {})) { if (!r || r.x || recY(r) !== y) continue; const c = S.courses.find(x => x.id === cid); if (!c) continue; n++; h += H && H[cid] != null ? H[cid] : C.hrs(c); } return { n, h }; }
+const bandCls = h => h >= EDU_T[1] ? 'hi' : h >= EDU_T[0] ? 'ok' : 'lo';
+function calibHours(y, target) {
+  const ppl = S.people.filter(p => eduActive(p)).map(p => ({ p, st: C.edu(p).stage })).filter(x => yrHours(x.p, y).n > 0);
+  const H = Object.fromEntries(S.courses.map(c => [c.id, C.hrs(c)])), stOf = Object.fromEntries(S.courses.map(c => [c.id, C.cStage(c) || 0]));
+  const avg = (L, HH) => L.length ? L.reduce((a, x) => a + yrHours(x.p, y, HH).h, 0) / L.length : 0;
+  const stages = [...new Set(ppl.map(x => x.st))].filter(v => v != null);
+  const base = { ...H }, rnd = (c, v) => c.delivery === '사내' ? Math.max(1, Math.round(v)) : Math.max(2, Math.round(v * 2) / 2);
+  const at = k => { const o = {}; for (const c of S.courses) o[c.id] = rnd(c, base[c.id] * k); return o; };
+  let lo = .02, hi = 10;
+  for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if (avg(ppl, at(m)) < target) lo = m; else hi = m; }
+  const A = at(lo), B = at(hi); Object.assign(H, Math.abs(avg(ppl, A) - target) <= Math.abs(avg(ppl, B) - target) ? A : B);
+  return { ppl, H, stages: stages.sort((a, b) => a - b), avg };
+}
+function calibDialog() {
+  const y = ui.eduYear ? +ui.eduYear : new Date().getFullYear(), tg = ui.calibT || 55, R = calibHours(y, tg);
+  const row = (name, L) => { const a0 = R.avg(L), a1 = R.avg(L, R.H), inb = L.filter(x => { const h = yrHours(x.p, y, R.H).h; return h >= EDU_T[0] && h < EDU_T[1]; }).length; return `<tr><td>${esc(name)}</td><td class="r num">${L.length}</td><td class="r num">${hh(a0)}h</td><td class="r num"><b>${hh(a1)}h</b></td><td class="r num">${inb}</td></tr>`; };
+  const stLb = n => { const g = S.config.guideStage.find(x => x.stage === n); return g ? g.label : n + '단계'; };
+  const ch = S.courses.filter(c => R.H[c.id] !== C.hrs(c)).sort((a, b) => (C.cStage(b) || 0) - (C.cStage(a) || 0));
+  openDlg(`<h2>${y}년 교육시간 맞추기</h2><form class="form" data-form="pl-calib" style="grid-template-columns:1fr;width:min(820px,92vw)">
+    <label class="field" style="max-width:220px">1인 평균 목표 (h)<input name="t" type="number" min="10" max="200" step="1" value="${tg}" data-act="calib-t"></label>
+    <div class="tw free"><table><thead><tr><th>직급 단계</th><th class="r">인원</th><th class="r">현재 평균</th><th class="r">조정 후 평균</th><th class="r">${EDU_T[0]}~${EDU_T[1]}h 인원</th></tr></thead><tbody>${R.stages.map(s => row(stLb(s), R.ppl.filter(x => x.st === s))).join('')}<tr class="sumrow">${row('전체', R.ppl).replace(/^<tr>|<\/tr>$/g, '')}</tr></tbody></table></div>
+    <div class="tw free" style="max-height:34vh"><table><thead><tr><th>교육명</th><th>부서</th><th>직급</th><th class="c">방식</th><th class="r">현재</th><th class="r">조정</th></tr></thead><tbody>${ch.map(c => `<tr><td class="l">${esc(c.name)}</td><td>${esc(c.dept)}</td><td>${esc(c.rank)}</td><td class="c">${esc(c.delivery || '')}</td><td class="r num">${hh(C.hrs(c))}h</td><td class="r num"><b>${hh(R.H[c.id])}h</b></td></tr>`).join('') || '<tr><td colspan="6" class="muted">바뀌는 과목이 없습니다</td></tr>'}</tbody></table></div>
+    <div class="actions"><span class="spacer"></span><button type="button" class="btn" data-act="close">취소</button><button class="btn primary" type="submit">${ch.length}과목 반영</button></div></form>`, true);
+  ui.calibR = R;
 }
 function initHours() {
   const L = S.courses.filter(c => c.hours == null || c.hours === ''); if (!L.length || !C) return;
@@ -4112,6 +4143,7 @@ document.addEventListener('click', e => {
       if ($('#dlgBody [data-photo]')) closeDlg(); else if (r) headDialog(ok); else personDialog(d.id); toast('사진을 지웠습니다'); break; }
     case 'org-edit': if (!need()) break; orgDialog(); break;
     case 'person-edu': personEdu(d.id); break;
+    case 'calib': if (admin) calibDialog(); break;
     case 'toggle-rec': if (!canP(pById(d.p))) { toast('우리 팀 인원만 수정할 수 있습니다', true); break; } {
       const p = pById(d.p), c = S.courses.find(x => x.id === d.c), x = C.cell(c, p), nm = `${p.name} · ${c.name}`;
       if (x.ex) { setRec(d.p, d.c, null); toast(`${nm}: 이수로 바꿨습니다`); }
