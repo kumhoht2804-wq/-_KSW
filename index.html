@@ -484,7 +484,7 @@ button.cchip:hover{border-color:var(--accent);background:var(--accent-soft)}
 .cchip.miss{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);font-weight:600}
 .cchip.pre{background:var(--surface);border:1px dashed var(--ok);color:var(--ok);font-weight:600}
 .cchip.na{opacity:.32}
-.cr-elect{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cr-elect{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.cr-elect2{margin-top:14px}.cr-ehead{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}.cr-ehead b{font-size:14px}.cr-egrid{display:grid;grid-template-columns:repeat(var(--k),minmax(170px,1fr));border:1px solid var(--line);border-radius:10px;overflow-x:auto;background:var(--surface)}.cr-egrid>.cr-dept{border-left:1px solid var(--line)}.cr-egrid>.cr-cell{border-left:1px solid var(--line)}.cr-egrid>.cr-dept:nth-child(1),.cr-egrid>.cr-cell:nth-child(calc(var(--k) + 1)){border-left:0}.cr-en{margin-left:6px;font-size:11px;font-weight:500;color:var(--muted)}
 .cr-elect summary{cursor:pointer;font-weight:700;font-size:13px}
 .cr-elist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:5px;margin-top:10px}
 .cr-elist .cchip{display:flex;height:auto;min-height:26px;padding:4px 8px;justify-content:flex-start;text-align:left}
@@ -689,7 +689,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 16:12</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 16:23</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -3007,6 +3007,17 @@ function vEduBody() {
   return h;
 }
 // 교육 커리큘럼: 직급 단계(행) × 분야(열). 교육 가이드 데이터로 자동 구성
+const ELECT_CATS = ['외국어', '리더십·소양', '디지털·IT', '품질·안전', '공통'];
+function electCat(c) {
+  if (c.cat) return c.cat;
+  if (c.dept && c.dept !== '공통') return c.dept;
+  const n = String(c.name || '').toUpperCase();
+  if (/영어|중국어|일본어|독일어|베트남어|외국어|회화|TOEIC|OPIC|토익|오픽|ENGLISH|BUSINESS\s*E/.test(n)) return '외국어';
+  if (/리더|코칭|커뮤니케이션|소통|협상|보고서|문서|기획서|프레젠|발표|시간\s*관리|조직|소양|인문|글쓰기|매너/.test(n)) return '리더십·소양';
+  if (/AI|인공지능|데이터|파이썬|PYTHON|코딩|프로그래밍|엑셀|EXCEL|PPT|파워포인트|챗GPT|CHATGPT|GPT|디지털|빅데이터|자동화|RPA/.test(n)) return '디지털·IT';
+  if (/안전|보건|품질|환경|ISO|IATF|법정/.test(n)) return '품질·안전';
+  return '공통';
+}
 function vCurri() {
   const stages = [...S.config.guideStage].sort((a, b) => b.stage - a.stage);
   const req = S.courses.filter(c => c.type === '필수' && C.cStage(c) != null);
@@ -3037,7 +3048,12 @@ function vCurri() {
   }
   h += `</div>`;
   const elect = S.courses.filter(c => c.type === '선택');
-  if (elect.length) h += `<details class="cr-elect"><summary>선택 교육 <span class="muted">전 직급 공통 · ${elect.length}건</span></summary><div class="cr-elist">${elect.map(c => { const cnt = Object.values(S.edu).filter(m => m[c.id]).length; let cls = ''; if (sel) cls = (S.edu[sel.id] || {})[c.id] ? 'ok' : 'na'; return `<span class="cchip ${cls}" title="${esc(c.name)} · 이수 ${cnt}명">${esc(c.name)}</span>`; }).join('')}</div></details>`;
+  if (elect.length) {
+    const G = new Map(); elect.forEach(c => { const k = electCat(c); if (!G.has(k)) G.set(k, []); G.get(k).push(c); });
+    const ord = [...order.filter(d => d !== '공통'), ...ELECT_CATS];
+    const ks = [...G.keys()].sort((a, b) => (ord.indexOf(a) + 1 || 50) - (ord.indexOf(b) + 1 || 50) || a.localeCompare(b, 'ko'));
+    h += `<div class="cr-elect2"><div class="cr-ehead"><b>선택 교육</b><span class="muted small">전 직급 · ${elect.length}과목</span></div><div class="cr-egrid" style="--k:${ks.length}">${ks.map(k => `<div class="cr-dept">${esc(k)}<small class="cr-en">${G.get(k).length}</small></div>`).join('')}${ks.map(k => `<div class="cr-cell">${G.get(k).map(chip).join('')}</div>`).join('')}</div></div>`;
+  }
   h += `</section>`;
   return h;
 }
@@ -3111,6 +3127,7 @@ function courseDialog(id) {
     <label class="field">부서<select name="dept">${depts.map(d => `<option${d === c.dept ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
     <label class="field">직급<select name="rank">${ranks.map(d => `<option${d === c.rank ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
     <label class="field">구분<select name="type"><option${c.type === '필수' ? ' selected' : ''}>필수</option><option${c.type === '선택' ? ' selected' : ''}>선택</option></select></label>
+    <label class="field">선택 교육 분류<input name="cat" list="ecats" value="${esc(c.cat || '')}" placeholder="${esc(c.type === '선택' ? electCat({ ...c, cat: '' }) : '')}"><datalist id="ecats">${[...(S.config.courseDeptOrder || []).filter(d => d !== '공통'), ...ELECT_CATS].map(v => `<option value="${esc(v)}">`).join('')}</datalist></label>
     <label class="field">교육시간 (h)<input name="hours" type="number" min="0" step="0.5" value="${esc(c.hours ?? (c.name ? estHrs(c, C.cStage(c)) : ''))}"></label>
     <label class="field">교육 방식<select name="delivery">${['사내', '사외'].map(v => `<option${v === (c.delivery || '사외') ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
     <label class="field">담당강사 (사내)<input name="teacher" value="${esc(c.teacher || '')}" placeholder="예: 홍길동 책임"></label>
@@ -4276,8 +4293,9 @@ document.addEventListener('submit', e => {
     const old = S.courses.find(c => c.id === id);
     let file = null; try { file = JSON.parse(v.file || 'null'); } catch { }
     if (old && old.file && old.file.id && (!file || file.id !== old.file.id)) api('fileDel', { id: old.file.id }).catch(() => { });   // 바뀐 교안 파일은 드라이브 휴지통으로
-    const doc = { name, purpose: v.purpose.trim(), dept: v.dept, rank: v.rank, type: v.type, delivery: v.delivery, teacher: v.delivery === '사내' ? v.teacher.trim() : '', hours: v.hours === '' || v.hours == null ? estHrs({ name, delivery: v.delivery }, null) : +v.hours, link: v.link.trim(), file, order: old ? old.order : Math.max(0, ...S.courses.map(c => c.order || 0)) + 1 };
+    const doc = { name, purpose: v.purpose.trim(), dept: v.dept, rank: v.rank, type: v.type, delivery: v.delivery, teacher: v.delivery === '사내' ? v.teacher.trim() : '', cat: (v.cat || '').trim(), hours: v.hours === '' || v.hours == null ? estHrs({ name, delivery: v.delivery }, null) : +v.hours, link: v.link.trim(), file, order: old ? old.order : Math.max(0, ...S.courses.map(c => c.order || 0)) + 1 };
     if (!doc.file) delete doc.file;
+    if (!doc.cat) delete doc.cat;
     if (old) Object.assign(old, doc); else S.courses.push({ id, ...doc });
     put('courses/' + id, doc); rebuild(); closeDlg(); render(); toast('교육 가이드를 저장했습니다');
   } else if (f.dataset.form === 'person') {
@@ -4479,7 +4497,7 @@ function exportEduPdf() {
   let cur = '', dash = '', ppl = [];
   try {
     run(() => {
-      const c = vCurri(); cur = c.slice(c.indexOf('<section class="card">')).replace(/<details class="cr-elect">[\s\S]*?<\/details>/, '');
+      const c = vCurri(); cur = c.slice(c.indexOf('<section class="card">')).replace(/<div class="cr-elect2">[\s\S]*$/, '</section>');
       dash = vDash('edu');
       const es = eduStats(), teams = C.teams(es.withT.map(x => x.p)), stLb = n => { const g = S.config.guideStage.find(x => x.stage === n); return g ? g.label.split('/').map(x => x.trim().replace(/\s*연구원$/, '') || x.trim()).join('/') : '–'; };
       const miss = p => S.courses.filter(c => { const x = C.cell(c, p); return x.target && !x.mark; }).map(c => c.name);
