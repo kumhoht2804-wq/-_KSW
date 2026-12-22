@@ -464,14 +464,13 @@ td.neg{color:var(--bad);font-weight:700}
 .cr-kind{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);background:var(--sunk);writing-mode:vertical-rl;letter-spacing:2px;padding:6px 0}
 .cr-kind.cm{color:var(--accent);background:color-mix(in srgb,var(--accent-soft) 70%,var(--surface))}
 .cr-kind.first,.cr-cell.first,.cr-common.first{border-top:2px solid var(--accent)}
-.cr-cell{padding:6px;display:flex;flex-direction:column;gap:4px}
+.cr-cell,.cr-ccol{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto auto;row-gap:4px;align-content:start}.cr-cell{padding:6px}.cr-ccol{padding:0 7px 0 6px;min-width:0}
 .cr-cell.empty{background:color-mix(in srgb,var(--sunk) 45%,var(--surface))}
 .cr-common{grid-column:3 / -1;display:grid;grid-template-columns:subgrid;row-gap:4px;padding:6px 0;align-content:start;background:color-mix(in srgb,var(--accent-soft) 35%,var(--surface))}
-.cr-common>.cchip{margin:0 7px 0 6px;width:auto}
-.cchip{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;column-gap:6px;text-align:left;height:28px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:0 8px 0 5px;font:inherit;font-size:12px;line-height:1;color:inherit;cursor:pointer;width:100%}
+.cchip{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;text-align:left;min-height:28px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 8px 3px 5px;font:inherit;font-size:12px;line-height:1;color:inherit;cursor:pointer;width:100%}
 button.cchip:hover{border-color:var(--accent);background:var(--accent-soft)}
-.cchip .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cchip .ins{font-size:10.5px;color:var(--muted);white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}.cchip .chh{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}.cchip.ok .chh,.cchip.miss .chh{color:inherit}
+.cchip .cn{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;min-width:0}.cchip .cq:empty,.cchip .ct:empty{display:none}.cchip .cdv{grid-column:1}.cchip .cn{grid-column:2/3}.cchip .cq{grid-column:3}.cchip .ct{grid-column:4}.cchip .ch{grid-column:5}.cchip:has(.cq:empty) .cn{grid-column:2/4}.cchip:has(.cq:empty):has(.ct:empty) .cn{grid-column:2/5}
+.cchip .cdv{display:flex}.cchip .cq:not(:empty),.cchip .ct:not(:empty),.cchip .ch{padding-left:6px}.cchip .ct{font-size:10.5px;color:var(--muted);min-width:0}.cchip .ct i{display:block;font-style:normal;max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}.cchip .ch{font-size:11px;font-weight:600;color:var(--ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.cchip.ok .ct,.cchip.miss .ct,.cchip.ok .ch,.cchip.miss .ch{color:inherit}
 .dv{display:inline-flex;align-items:center;justify-content:center;width:30px;height:17px;font-size:10px;font-weight:700;border-radius:4px;white-space:nowrap;box-sizing:border-box}
 .dv.in{background:var(--accent);color:#fff}
 .dv.out{background:transparent;color:var(--muted);border:1px solid var(--line)}
@@ -484,11 +483,12 @@ button.cchip:hover{border-color:var(--accent);background:var(--accent-soft)}
 .cchip.miss{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);font-weight:600}
 .cchip.pre{background:var(--surface);border:1px dashed var(--ok);color:var(--ok);font-weight:600}
 .cchip.na{opacity:.32}
-.cr-elect{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.chn{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:17px;padding:0 5px;border-radius:999px;background:var(--sunk);color:var(--muted);font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}.cchip:has(.ins+.chn){grid-template-columns:30px minmax(0,1fr) auto auto}.subh{font-size:11px;color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}.cchip.grp{grid-template-columns:minmax(0,1fr) auto;padding-left:9px}.cr-elect2{margin-top:14px}.cr-stage.cr-sel{background:var(--sunk);border-top:2px dashed var(--muted)}.cr-ehead{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}.cr-ehead b{font-size:14px}.cr-egrid{display:grid;grid-template-columns:repeat(var(--k),minmax(170px,1fr));border:1px solid var(--line);border-radius:10px;overflow-x:auto;background:var(--surface)}.cr-egrid>.cr-dept{border-left:1px solid var(--line)}.cr-egrid>.cr-cell{border-left:1px solid var(--line)}.cr-egrid>.cr-dept:nth-child(1),.cr-egrid>.cr-cell:nth-child(calc(var(--k) + 1)){border-left:0}.cr-en{margin-left:6px;font-size:11px;font-weight:500;color:var(--muted)}
+@media (max-width:1560px){.curri{grid-template-columns:88px 34px repeat(var(--n),minmax(208px,1fr));overflow-x:auto}}
+.cr-elect{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.chn{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:17px;padding:0 5px;border-radius:999px;background:var(--sunk);color:var(--muted);font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}.subh{font-size:11px;color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}.cr-elect2{margin-top:14px}.cr-stage.cr-sel{background:var(--sunk);border-top:2px dashed var(--muted)}.cr-ehead{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}.cr-ehead b{font-size:14px}.cr-egrid{display:grid;grid-template-columns:repeat(var(--k),minmax(170px,1fr));border:1px solid var(--line);border-radius:10px;overflow-x:auto;background:var(--surface)}.cr-egrid>.cr-dept{border-left:1px solid var(--line)}.cr-egrid>.cr-cell{border-left:1px solid var(--line)}.cr-egrid>.cr-dept:nth-child(1),.cr-egrid>.cr-cell:nth-child(calc(var(--k) + 1)){border-left:0}.cr-en{margin-left:6px;font-size:11px;font-weight:500;color:var(--muted)}
 .cr-elect summary{cursor:pointer;font-weight:700;font-size:13px}
 .cr-elist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:5px;margin-top:10px}
 .cr-elist .cchip{display:flex;height:auto;min-height:26px;padding:4px 8px;justify-content:flex-start;text-align:left}
-body.dense .cchip{height:26px;font-size:11.5px}
+body.dense .cchip{min-height:26px;font-size:11.5px}
 /* ---- 촘촘하게 보기 ---- */
 #denseBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 body.dense main{padding:10px 12px;gap:10px}
@@ -689,7 +689,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 16:44</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 16:51</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -1432,7 +1432,7 @@ async function reload(manual) {
     // 받아오는 사이에 수정이 있었으면 이 응답은 예전 값이라 버리고 잠시 뒤 다시 받음
     if (seq !== writeSeq || busy || Date.now() - lastWrite < 3000) { loading = false; syncUI(); setTimeout(() => reload(), 4000); return; }
     applyDocs(d.docs);
-    if (admin && !busy) { freezeAuto(); initDelivery(); initFsCourses(); initHours(); initElectMap(); if (S.seat && (seatAisle(S.seat) | seatHeadRoom(S.seat))) put('seat/main', S.seat); }
+    if (admin && !busy) { freezeAuto(); initDelivery(); initFsCourses(); initHours(); Promise.resolve(initElectMap()).then(initSubs26); if (S.seat && (seatAisle(S.seat) | seatHeadRoom(S.seat))) put('seat/main', S.seat); }
     if (admin) for (const [pid, m] of Object.entries(S.edu)) if (Object.values(m).some(r => r && r.date)) { const m2 = {}; for (const [k, r] of Object.entries(m)) m2[k] = { note: r.note || '' }; S.edu[pid] = m2; put('edu/' + pid, { r: m2 }); } loadedOnce = true; offline = false; if (admin) loadUsers(true); if (manual) toast('최신 데이터로 새로 고쳤습니다'); }
   catch (e) { if (!e.auth) { offline = true; toast('서버에서 데이터를 받지 못했습니다: ' + e.message, true); } }
   loading = false; syncUI(); schedule();
@@ -3032,18 +3032,21 @@ function vCurri(noElect) {
   const depts = [...new Set([...req, ...(noElect ? [] : S.courses.filter(c => c.type === '선택' && order.includes(c.dept)))].map(c => c.dept).filter(d => d !== '공통'))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
   const sel = S.people.find(p => p.id === ui.curPerson);
   const people = C.sortEdu(S.people.filter(p => eduActive(p)));
+  const row = (cls, at, tip, dv, nm, n, tc, h) => `<button type="button" class="cchip ${cls}" ${at} title="${esc(tip)}"><span class="cdv">${dv ? `<span class="dv ${dv === '사내' ? 'in' : 'out'}">${esc(dv)}</span>` : ''}</span><span class="cn">${esc(nm)}</span><span class="cq">${n ? `<b class="chn">${n}</b>` : ''}</span><span class="ct">${tc ? `<i>${esc(tc)}</i>` : ''}</span><span class="ch">${hh(h)}h</span></button>`;
+  const cols = L => { const n = Math.max(1, depts.length); return Array.from({ length: n }, (_, k) => `<div class="cr-ccol">${L.filter((_, i) => i % n === k).join('')}</div>`).join(''); };
   const chip = c => {
     let cls = '', tip = `${c.name} · ${c.dept} · ${c.rank} · ${hh(C.hrs(c))}시간`;
     if (sel) { const x = C.cell(c, sel); if (x.target) { cls = x.mark ? 'ok' : 'miss'; tip += x.mark ? ' · 이수' : ' · 미이수'; if (x.sh) tip += ` · 세부 교육 ${hh(x.sh)}/${hh(x.need)}h`; } else if (x.rec) { cls = 'ok'; tip += ' · 이수(미리 들음)'; } else cls = 'na'; }
     else { const tgt = S.people.filter(p => C.eduValid(p) && C.cell(c, p).target), dn = tgt.filter(p => C.cell(c, p).mark).length; if (tgt.length) tip += ` · 대상 ${tgt.length}명 중 ${dn}명 이수`; }
     if (c.delivery === '사내') tip += ` · 사내 (강사 ${c.teacher || '미정'})`; else if (c.delivery) tip += ' · 사외';
-    return `<button type="button" class="cchip ${cls}" data-act="course-info" data-id="${c.id}" title="${esc(tip)}">${c.delivery ? `<span class="dv ${c.delivery === '사내' ? 'in' : 'out'}">${esc(c.delivery)}</span>` : '<span></span>'}<span class="cn">${esc(c.name)}</span><span class="ins"><b class="chh">${hh(C.hrs(c))}h</b>${c.delivery === '사내' ? ` ${esc(c.teacher || '강사 미정')}` : hasMat(c) ? ' 📎' : ''}</span>${!noElect && c.type === '필수' && subsOf(c).length ? `<b class="chn">${subsOf(c).length}</b>` : ''}</button>`;
+    return row(cls, `data-act="course-info" data-id="${c.id}"`, tip, c.delivery, c.name, !noElect && c.type === '필수' ? subsOf(c).length || '' : '', c.delivery === '사내' ? c.teacher || '미정' : '', C.hrs(c));
   };
   const rq = reqNames();
   const eChips = L => { const G = new Map(); L.forEach(c => { const k = c.grp || '\n' + c.id; if (!G.has(k)) G.set(k, []); G.get(k).push(c); });
     return [...G].map(([k, cs]) => { if (k[0] === '\n') return chip(cs[0]);
       const dn = sel ? cs.filter(c => { const r = (S.edu[sel.id] || {})[c.id]; return r && !r.x; }).length : 0;
-      return `<button type="button" class="cchip grp ${sel ? (dn ? 'ok' : 'na') : ''}" data-act="grp-info" data-g="${esc(k)}" data-dept="${esc(cs[0].dept)}" title="${esc(cs.map(c => c.name).join(', '))}"><span class="cn">${esc(k)}</span><b class="chn">${sel && dn ? dn + '/' : ''}${cs.length}</b></button>`; }).join(''); };
+      const dv = [...new Set(cs.map(c => c.delivery).filter(Boolean))];
+      return row(sel ? (dn ? 'ok' : 'na') : '', `data-act="grp-info" data-g="${esc(k)}" data-dept="${esc(cs[0].dept)}"`, cs.map(c => c.name).join(', '), dv.length > 1 ? '혼합' : dv[0], k, (sel && dn ? dn + '/' : '') + cs.length, '', cs.reduce((a, c) => a + C.hrs(c), 0)); }); };
   let h = `<label class="field"><span>개인별 이수 표시</span><select class="ci" data-act="f-curp"><option value="">선택 안 함</option>${people.map(p => `<option value="${p.id}"${p.id === ui.curPerson ? ' selected' : ''}>${esc(p.name)} · ${esc(p.team)} · ${esc(p.rank)}</option>`).join('')}</select></label>
     ${sel ? `<span class="legend-inline"><span class="pill ok">이수</span><span class="pill miss">미이수</span><span class="muted small">흐린 칸: 대상 아님</span></span>` : ''}</div>`;
   h += `<section class="card"><div class="head"><h2>연구소 교육 커리큘럼</h2><span class="sub">필수 교육 ${req.length}건</span></div>
@@ -3056,14 +3059,14 @@ function vCurri(noElect) {
     const span = (own ? 1 : 0) + (common.length ? 1 : 0);
     h += `<div class="cr-stage" style="grid-row:span ${span}"><b>${esc(st.label.split('/').map(x => x.trim().replace(/\s*연구원$/, '') || x.trim()).join(' / '))}</b><small>${st.stage}단계 · ${L.length}과목</small></div>`;
     if (own) h += `<div class="cr-kind first">분야</div>` + depts.map(d => { const cs = L.filter(c => c.dept === d); return `<div class="cr-cell first${cs.length ? '' : ' empty'}">${cs.map(chip).join('')}</div>`; }).join('');
-    if (common.length) h += `<div class="cr-kind cm${own ? '' : ' first'}">공통</div><div class="cr-common${own ? '' : ' first'}">${common.map(chip).join('')}</div>`;
+    if (common.length) h += `<div class="cr-kind cm${own ? '' : ' first'}">공통</div><div class="cr-common${own ? '' : ' first'}">${cols(common.map(chip))}</div>`;
   }
   const elect = noElect ? [] : S.courses.filter(c => c.type === '선택' && !(c.grp && rq.has(c.grp)));
   if (elect.length) {
     const own = elect.filter(c => depts.includes(c.dept)), common = elect.filter(c => !depts.includes(c.dept)), span = (own.length ? 1 : 0) + (common.length ? 1 : 0);
     h += `<div class="cr-stage cr-sel" style="grid-row:span ${span}"><b>선택</b><small>전 직급 · ${new Set(elect.map(c => c.dept + '|' + (c.grp || c.id))).size}과목</small></div>`;
-    if (own.length) h += `<div class="cr-kind first">분야</div>` + depts.map(d => { const cs = own.filter(c => c.dept === d); return `<div class="cr-cell first${cs.length ? '' : ' empty'}">${eChips(cs)}</div>`; }).join('');
-    if (common.length) h += `<div class="cr-kind cm${own.length ? '' : ' first'}">공통</div><div class="cr-common${own.length ? '' : ' first'}">${eChips(common)}</div>`;
+    if (own.length) h += `<div class="cr-kind first">분야</div>` + depts.map(d => { const cs = own.filter(c => c.dept === d); return `<div class="cr-cell first${cs.length ? '' : ' empty'}">${eChips(cs).join('')}</div>`; }).join('');
+    if (common.length) h += `<div class="cr-kind cm${own.length ? '' : ' first'}">공통</div><div class="cr-common${own.length ? '' : ' first'}">${cols(eChips(common))}</div>`;
   }
   h += `</div>`;
   h += `</section>`;
@@ -3156,7 +3159,59 @@ function initElectMap() {
     if (ch) { const { id, ...doc } = c; ops.push({ path: 'courses/' + id, data: doc }); }
   }
   S.config.electMap1 = true; S.config.electMap2 = true; const { id, ...body } = S.config; ops.push({ path: 'config/main', data: body });
-  rebuild(); render(); putBatch(ops).then(() => { if (ops.length > 1) toast(`선택 교육 ${ops.length - 1}과목을 포괄 과목으로 묶었습니다`); }).catch(e => { ops.forEach(o => { unsaved[o.path] = o.data; }); keepUnsaved(); writeErr(e); });
+  rebuild(); render(); return putBatch(ops).then(() => { if (ops.length > 1) toast(`선택 교육 ${ops.length - 1}과목을 포괄 과목으로 묶었습니다`); }).catch(e => { ops.forEach(o => { unsaved[o.path] = o.data; }); keepUnsaved(); writeErr(e); });
+}
+// 2026년 수강 목록 → 세부 교육 [부서, 포괄 과목, [[과목명, 시간, 기존 과목 앞부분]]]
+const SUBS26 = [
+  ["기구", "ANSYS 기초", [["ANSYS (Mechanical) 기본", 21]]],
+  ["기구", "ANSYS 중급", [["ICEPAK(AEDT) 기본", 21]]],
+  ["기구", "CATIA 기초", [["CATIA를 활용한 3D 설계", 16]]],
+  ["기구", "사출, 주조 품질", [["사출 품질 기술교육(2025년)", 1], ["AL주조 품질 기술교육", 1]]],
+  ["기구", "사출, 주조 제조공정", [["(VR_Web)사출금형 및 성형기운용", 1]]],
+  ["기구", "금형 구조", [["프레스 품질 기술교육(2025년)", 1]]],
+  ["회로", "HW 회로설계", [["하드웨어 회로 설계", 16]]],
+  ["회로", "EMI / EMC 기초", [["하드웨어 회로 구현설계", 15]]],
+  ["PCB", "PCB 설계", [["회로설계 및 PCB 설계", 15]]],
+  ["PCB", "PADS 기초", [["PADS 기초 교육", 27]]],
+  ["PCB", "PADS 심화", [["PADS Router", 0]]],
+  ["SW", "AUTOSAR 기초", [["미래차 표준 SW 플랫폼(AUTOSAR) 기반 차량용 SW 개발", 14]]],
+  ["SW", "SW 설계 기초", [["전자기기 소프트웨어 개발의 이해", 10], ["전자기기 소프트웨어 개발을 위한 요구사항 분석하기", 10]]],
+  ["SW", "SW 품질 검증 기초", [["요구사항 기획서 기반 테스트케이스 작성", 8]]],
+  ["SW", "SW 품질 검증 심화", [["인공지능(ChatGPT)을 활용한 테스트 설계 방법", 16], ["SW아키텍처 테스트", 7]]],
+  ["SW", "통신 프로토콜", [["커넥티드카 무선통신 프로토콜 설계", 8, "커넥티드카무선"]]],
+  ["기능안전", "ISO 26262 기초", [["기능안전 표준의 이해(ISO 26262 2nd) Ⅰ", 6.7], ["기능안전 표준의 이해(ISO 26262 2nd) Ⅱ", 5.1]]],
+  ["기획", "회계 실무", [["재무제표 분석 및 경영진단", 20]]],
+  ["공통", "ISO 26262(기능안전시스템)", [["미래차·AI 기능안전 표준(ISO 26262/ISO 88000)", 24]]],
+  ["공통", "R&D 프로젝트 관리/평가", [["R&D 프로젝트 관리실무과정", 16]]],
+  ["공통", "FMEA", [["설계 FMEA", 21]]],
+  ["공통", "GD&T(도면해석)", [["GD&T Lev1", 21]]],
+  ["공통", "IATF16949 자동차 품질경영", [["IATF16949 내부심사원 및 품질부서 실무(관리)자를 위한 Core Tool 이해", 20]]],
+  ["공통", "회로 기초", [["전기전자부품 및 소자활용", 22], ["전자제어기(하드웨어) 이해", 1.2], ["전자기기 하드웨어 개발의 이해", 8]]],
+  ["공통", "회로 기초 이론", [["재미있게 배우는 기초전자회로 (2024년)", 15]]],
+  ["회로", "전기차 배터리·전력전자", [["차량동력차 전력전자", 15, "차량동력차"]]],
+  ["SW", "차량 SW 개발", [["자동차 소프트웨어", 2.1, "자동차소프트"], ["커넥티드카 소프트웨어 아키텍처 설계", 10, "커넥티드카소프트"]]],
+  ["기획", "R&D 제도·사업", [["2026 연구소 상반기 교육", 6]]],
+  ["공통", "미래 자동차 이해", [["미래자동차개론", 14, "미래자동차개론"], ["E-모빌리티 시대를 여는 배터리 기술", 12, "E-모빌"], ["자율주행차의 이해", 2, "자율주행차의"], ["미래에너지", 3]]],
+  ["공통", "리더십·조직", [["나와 조직을 성장시키는 팀워크 향상 노하우", 4, "나와조직"], ["슬기로운 리더생활:MZ세대 맞춤형 코칭", 0.7]]],
+  ["공통", "업무 역량", [["일 잘하는 사람의 시간은 다르게 흘러간다", 4, "일잘하는"], ["일잘러가 보고서 쓰는 법", 18], ["프레젠테이션", 13]]],
+  ["공통", "업무 도구 활용", [["챗GPT 업무 활용법", 4, "챗GPT"], ["ChatGPT 개발 활용 초급", 12], ["실무에 바로 통하는 Excel 2021", 4], ["노션을 활용한 일잘러들의 Work & Life 관리", 0.55]]],
+  ["공통", "외국어", [["100문장으로 끝내는 비즈니스 영어회화 무작정 따라하기 step1", 6], ["100문장으로 끝내는 비즈니스 영어회화 무작정 따라하기 step2", 6], ["100문장으로 끝내는 비즈니스 영어회화 무작정 따라하기 step3", 6], ["10분으로 쉽게 마스터하는 비즈니스 이메일 영어 Step1", 4], ["실전에 바로 쓰는 ZOOM 비즈니스 영어회화 step1", 4], ["나의 가벼운 학습지[일잘러 비즈니스영어] 회화편 (PDF교안 제공)", 6]]]];
+async function initSubs26() {
+  if (!S.config || S.config.subs26) return;
+  const D = S.config.courseDeptOrder || [], ops = [], req = new Map(S.courses.filter(c => c.type === '필수').map(c => [nmKey(c.name), c]));
+  let ord = Math.max(0, ...S.courses.map(c => c.order || 0)), add = 0, upd = 0;
+  for (const [d, g, L] of SUBS26) {
+    const R = req.get(nmKey(g)), grp = R ? R.name : g, dept = R ? R.dept : D.includes(d) ? d : '공통';
+    for (const [name, hours, pre] of L) {
+      if (req.has(nmKey(name))) continue;
+      const old = S.courses.find(c => c.type === '선택' && (nmKey(c.name) === nmKey(name) || (pre && nmKey(c.name).startsWith(pre))));
+      if (old) { old.hours = hours; if (!old.grp) old.grp = grp; const { id, ...doc } = old; ops.push({ path: 'courses/' + id, data: doc }); upd++; }
+      else { const doc = { name, purpose: '', dept, rank: '공통', type: '선택', delivery: '사외', teacher: '', hours, link: '', order: ++ord, grp }, id = uid('c') + ord; S.courses.push({ id, ...doc }); ops.push({ path: 'courses/' + id, data: doc }); add++; }
+    }
+  }
+  S.config.subs26 = true; const { id, ...body } = S.config; ops.push({ path: 'config/main', data: body });
+  rebuild(); render();
+  try { await putBatch(ops); toast(`세부 교육 ${add}과목을 추가하고 ${upd}과목의 시간을 맞췄습니다`); } catch (e) { ops.forEach(o => { unsaved[o.path] = o.data; }); keepUnsaved(); writeErr(e); }
 }
 // 포괄 과목: 필수 과목에 딸린 세부 교육 / 선택 묶음
 const subsOf = c => S.courses.filter(x => x.type === '선택' && x.grp && x.id !== c.id && x.grp === c.name);
