@@ -484,7 +484,7 @@ button.cchip:hover{border-color:var(--accent);background:var(--accent-soft)}
 .cchip.miss{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);font-weight:600}
 .cchip.pre{background:var(--surface);border:1px dashed var(--ok);color:var(--ok);font-weight:600}
 .cchip.na{opacity:.32}
-.cr-elect{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.cr-elect2{margin-top:14px}.cr-stage.cr-sel{background:var(--sunk);border-top:2px dashed var(--muted)}.cr-ehead{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}.cr-ehead b{font-size:14px}.cr-egrid{display:grid;grid-template-columns:repeat(var(--k),minmax(170px,1fr));border:1px solid var(--line);border-radius:10px;overflow-x:auto;background:var(--surface)}.cr-egrid>.cr-dept{border-left:1px solid var(--line)}.cr-egrid>.cr-cell{border-left:1px solid var(--line)}.cr-egrid>.cr-dept:nth-child(1),.cr-egrid>.cr-cell:nth-child(calc(var(--k) + 1)){border-left:0}.cr-en{margin-left:6px;font-size:11px;font-weight:500;color:var(--muted)}
+.cr-elect{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.chn{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:17px;padding:0 5px;border-radius:999px;background:var(--sunk);color:var(--muted);font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}.cchip:has(.ins+.chn){grid-template-columns:30px minmax(0,1fr) auto auto}.cchip.grp{grid-template-columns:minmax(0,1fr) auto;padding-left:9px}.cr-elect2{margin-top:14px}.cr-stage.cr-sel{background:var(--sunk);border-top:2px dashed var(--muted)}.cr-ehead{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}.cr-ehead b{font-size:14px}.cr-egrid{display:grid;grid-template-columns:repeat(var(--k),minmax(170px,1fr));border:1px solid var(--line);border-radius:10px;overflow-x:auto;background:var(--surface)}.cr-egrid>.cr-dept{border-left:1px solid var(--line)}.cr-egrid>.cr-cell{border-left:1px solid var(--line)}.cr-egrid>.cr-dept:nth-child(1),.cr-egrid>.cr-cell:nth-child(calc(var(--k) + 1)){border-left:0}.cr-en{margin-left:6px;font-size:11px;font-weight:500;color:var(--muted)}
 .cr-elect summary{cursor:pointer;font-weight:700;font-size:13px}
 .cr-elist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:5px;margin-top:10px}
 .cr-elist .cchip{display:flex;height:auto;min-height:26px;padding:4px 8px;justify-content:flex-start;text-align:left}
@@ -689,7 +689,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 16:31</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 16:38</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -1522,7 +1522,8 @@ function courseInfo(id) {
     ${c.delivery === '사내' ? `<div><span>담당강사</span><b>${esc(c.teacher || '미정')}</b></div>` : ''}${c.purpose ? `<div style="grid-column:1/-1"><span>교육목적</span><b style="font-weight:500">${esc(c.purpose)}</b></div>` : ''}</div>
     <h3 style="font-size:14px;margin:14px 0 6px">교안</h3>
     ${hasMat(c) ? `<div class="toolbar">${c.link ? `<a class="btn primary" href="${esc(c.link)}" target="_blank" rel="noopener">링크 열기</a>` : ''}${c.file && c.file.id ? `<button type="button" class="btn primary" data-act="file-open" data-id="${c.id}">${esc(c.file.name)} <span class="muted small">${fmtSize(c.file.size || 0)}</span></button>` : ''}</div>` : '<p class="muted small">등록된 교안이 없습니다.</p>'}
-    <div class="actions">${admin ? `<button type="button" class="btn" data-act="course-edit" data-id="${c.id}">수정</button>` : ''}<span class="spacer"></span><button type="button" class="btn" data-act="close">닫기</button></div>`);
+    ${c.type === '필수' && subsOf(c).length ? `<h3 style="font-size:14px;margin:14px 0 6px">세부 교육 ${subsOf(c).length}과목</h3>${subTable(subsOf(c))}` : ''}
+    <div class="actions">${admin ? `<button type="button" class="btn" data-act="course-edit" data-id="${c.id}">수정</button>${c.type === '필수' ? `<button type="button" class="btn" data-act="sub-add" data-g="${esc(c.name)}" data-dept="${esc(c.dept)}">세부 교육 추가</button>` : ''}` : ''}<span class="spacer"></span><button type="button" class="btn" data-act="close">닫기</button></div>`);
 }
 // 상위 직급 자동 인정을 지금 상태 그대로 실제 이수 기록으로 한 번 저장하고 끔 (관리자 접속 시 1회)
 function freezeAuto() {
@@ -2885,7 +2886,7 @@ function withYear(y, fn, keepFlags) {
   const m = y && S.archive['y' + y], e = y && S.archive['y' + y + 'e'];
   if (!m) return fn();
   const keep = { config: S.config, people: S.people, courses: S.courses, edu: S.edu }, fl = { admin, editor, director, leader, partLead };
-  const edu = {}; for (const [pid, r] of Object.entries((e && e.r) || {})) edu[pid] = Object.fromEntries(Object.entries(r).map(([cid, n]) => [cid, { note: n === 1 ? '이수 완료' : n }]));
+  const edu = {}; for (const [pid, r] of Object.entries((e && e.r) || {})) edu[pid] = Object.fromEntries(Object.entries(r).map(([cid, n]) => [cid, { note: n === 1 ? '이수 완료' : n, ...(((e.y || {})[pid] || {})[cid] ? { y: e.y[pid][cid] } : {}) }]));
   Object.assign(S, { config: { ...S.config, ...m.config, id: 'main', autoFrozen: true }, people: m.people.map(p => ({ ...p })), courses: (m.courses || (S.archive['y' + y + 'c'] || {}).list || []).map(c => ({ ...c })), edu });
   if (!keepFlags) { admin = editor = director = leader = partLead = false; }
   rebuild();
@@ -2897,9 +2898,10 @@ function closeYear(y) {
   const people = S.people.map(({ id, team, name, rank, cat, eduDept, edu, order }) => ({ id, team, name, rank, cat, eduDept, edu, order }));
   const courses = S.courses.map(({ id, ...c }) => ({ id, ...c }));
   const r = {}; for (const p of S.people) { const x = S.edu[p.id]; if (!x) continue; const o = {}; for (const [cid, v] of Object.entries(x)) if (!v.x) o[cid] = (v.note && v.note !== '이수 완료') ? v.note : 1; if (Object.keys(o).length) r[p.id] = o; }
+  const ry = {}; for (const p of S.people) for (const [cid, v] of Object.entries(S.edu[p.id] || {})) if (!v.x && v.y) (ry[p.id] ||= {})[cid] = v.y;
   const meta = { year: y, at: today(), by: auth?.user?.name || '', config: cfg, people };
-  S.archive['y' + y] = meta; S.archive['y' + y + 'e'] = { r }; S.archive['y' + y + 'c'] = { list: courses };
-  put('archive/y' + y, meta); put('archive/y' + y + 'e', { r }); put('archive/y' + y + 'c', { list: courses });
+  S.archive['y' + y] = meta; S.archive['y' + y + 'e'] = { r, y: ry }; S.archive['y' + y + 'c'] = { list: courses };
+  put('archive/y' + y, meta); put('archive/y' + y + 'e', { r, y: ry }); put('archive/y' + y + 'c', { list: courses });
 }
 function vEdu() {
   const ys = eduYears(), cur = new Date().getFullYear();
@@ -3001,8 +3003,8 @@ function vEduBody() {
   const rows = S.courses.filter(c => (!ui.guideDept || c.dept === ui.guideDept) && (!ui.guideType || c.type === ui.guideType) && (!ui.q || c.name.includes(ui.q)));
   const cnt = cid => Object.values(S.edu).filter(m => m[cid] && !m[cid].x).length;
   const anyPurpose = rows.some(c => c.purpose);
-  h += `<section class="card"><div class="head"><h2>연구소 교육 가이드</h2><span class="sub">필수 ${S.courses.filter(c => c.type === '필수').length}건 · 선택 ${S.courses.filter(c => c.type === '선택').length}건</span></div><div class="tw"><table><thead><tr><th class="c">No</th><th>교육내용</th>${anyPurpose ? '<th>교육목적</th>' : ''}<th>부서</th><th>직급</th><th class="c">단계</th><th class="c">구분</th><th class="c">교육 방식</th><th class="r">교육시간</th><th>담당강사</th><th class="c">교안</th><th class="r">대상 인원</th><th class="r">이수 인원</th><th>도달율</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>
-  ${rows.map((c, i) => { const st = C.cStage(c); return `<tr><td class="c num muted">${i + 1}</td><td class="l"><b>${esc(c.name)}</b></td>${anyPurpose ? `<td class="muted l" style="white-space:normal">${esc(c.purpose)}</td>` : ''}<td>${esc(c.dept)}</td><td>${esc(c.rank)}</td><td class="c num">${st == null ? '<span class="tag bad">직급 표기 확인</span>' : st || '–'}</td><td class="c"><span class="tag ${c.type === '필수' ? 'ok' : ''}">${esc(c.type || '미지정')}</span></td><td class="c">${dvBadge(c) || '<span class="muted">–</span>'}</td><td class="r num">${hh(C.hrs(c))}h</td><td>${c.delivery === '사내' ? esc(c.teacher || '미정') : '<span class="muted">–</span>'}</td><td class="c">${hasMat(c) ? `<button type="button" class="btn sm" data-act="course-info" data-id="${c.id}">보기</button>` : '<span class="muted">–</span>'}</td>${(() => { const T = S.people.filter(p => eduActive(p) && C.cell(c, p).target), dn = T.filter(p => C.cell(c, p).mark).length; return `<td class="r num">${T.length || '–'}</td><td class="r num">${cnt(c.id)}</td><td>${T.length ? meter(dn / T.length) : '<span class="muted">–</span>'}</td>`; })()}${admin ? `<td><button type="button" class="btn sm" data-act="course-edit" data-id="${c.id}">수정</button></td>` : ''}</tr>`; }).join('')}
+  h += `<section class="card"><div class="head"><h2>연구소 교육 가이드</h2><span class="sub">필수 ${S.courses.filter(c => c.type === '필수').length}건 · 선택 ${S.courses.filter(c => c.type === '선택').length}건</span></div><div class="tw"><table><thead><tr><th class="c">No</th><th>교육내용</th><th>포괄 과목</th>${anyPurpose ? '<th>교육목적</th>' : ''}<th>부서</th><th>직급</th><th class="c">단계</th><th class="c">구분</th><th class="c">교육 방식</th><th class="r">교육시간</th><th>담당강사</th><th class="c">교안</th><th class="r">대상 인원</th><th class="r">이수 인원</th><th>도달율</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>
+  ${rows.map((c, i) => { const st = C.cStage(c); return `<tr><td class="c num muted">${i + 1}</td><td class="l"><b>${esc(c.name)}</b></td><td class="l">${c.type === '선택' && c.grp ? esc(c.grp) : '<span class="muted">–</span>'}</td>${anyPurpose ? `<td class="muted l" style="white-space:normal">${esc(c.purpose)}</td>` : ''}<td>${esc(c.dept)}</td><td>${esc(c.rank)}</td><td class="c num">${st == null ? '<span class="tag bad">직급 표기 확인</span>' : st || '–'}</td><td class="c"><span class="tag ${c.type === '필수' ? 'ok' : ''}">${esc(c.type || '미지정')}</span></td><td class="c">${dvBadge(c) || '<span class="muted">–</span>'}</td><td class="r num">${hh(C.hrs(c))}h</td><td>${c.delivery === '사내' ? esc(c.teacher || '미정') : '<span class="muted">–</span>'}</td><td class="c">${hasMat(c) ? `<button type="button" class="btn sm" data-act="course-info" data-id="${c.id}">보기</button>` : '<span class="muted">–</span>'}</td>${(() => { const T = S.people.filter(p => eduActive(p) && C.cell(c, p).target), dn = T.filter(p => C.cell(c, p).mark).length; return `<td class="r num">${T.length || '–'}</td><td class="r num">${cnt(c.id)}</td><td>${T.length ? meter(dn / T.length) : '<span class="muted">–</span>'}</td>`; })()}${admin ? `<td><button type="button" class="btn sm" data-act="course-edit" data-id="${c.id}">수정</button></td>` : ''}</tr>`; }).join('')}
   </tbody></table></div></section>`;
   return h;
 }
@@ -3030,8 +3032,13 @@ function vCurri(noElect) {
     if (sel) { const x = C.cell(c, sel); if (x.target) { cls = x.mark ? 'ok' : 'miss'; tip += x.mark ? ' · 이수' : ' · 미이수'; } else if (x.rec) { cls = 'ok'; tip += ' · 이수(미리 들음)'; } else cls = 'na'; }
     else { const tgt = S.people.filter(p => C.eduValid(p) && C.cell(c, p).target), dn = tgt.filter(p => C.cell(c, p).mark).length; if (tgt.length) tip += ` · 대상 ${tgt.length}명 중 ${dn}명 이수`; }
     if (c.delivery === '사내') tip += ` · 사내 (강사 ${c.teacher || '미정'})`; else if (c.delivery) tip += ' · 사외';
-    return `<button type="button" class="cchip ${cls}" data-act="course-info" data-id="${c.id}" title="${esc(tip)}">${c.delivery ? `<span class="dv ${c.delivery === '사내' ? 'in' : 'out'}">${esc(c.delivery)}</span>` : '<span></span>'}<span class="cn">${esc(c.name)}</span><span class="ins"><b class="chh">${hh(C.hrs(c))}h</b>${c.delivery === '사내' ? ` ${esc(c.teacher || '강사 미정')}` : hasMat(c) ? ' 📎' : ''}</span></button>`;
+    return `<button type="button" class="cchip ${cls}" data-act="course-info" data-id="${c.id}" title="${esc(tip)}">${c.delivery ? `<span class="dv ${c.delivery === '사내' ? 'in' : 'out'}">${esc(c.delivery)}</span>` : '<span></span>'}<span class="cn">${esc(c.name)}</span><span class="ins"><b class="chh">${hh(C.hrs(c))}h</b>${c.delivery === '사내' ? ` ${esc(c.teacher || '강사 미정')}` : hasMat(c) ? ' 📎' : ''}</span>${!noElect && c.type === '필수' && subsOf(c).length ? `<b class="chn">${subsOf(c).length}</b>` : ''}</button>`;
   };
+  const rq = reqNames();
+  const eChips = L => { const G = new Map(); L.forEach(c => { const k = c.grp || '\n' + c.id; if (!G.has(k)) G.set(k, []); G.get(k).push(c); });
+    return [...G].map(([k, cs]) => { if (k[0] === '\n') return chip(cs[0]);
+      const dn = sel ? cs.filter(c => { const r = (S.edu[sel.id] || {})[c.id]; return r && !r.x; }).length : 0;
+      return `<button type="button" class="cchip grp ${sel ? (dn ? 'ok' : 'na') : ''}" data-act="grp-info" data-g="${esc(k)}" data-dept="${esc(cs[0].dept)}" title="${esc(cs.map(c => c.name).join(', '))}"><span class="cn">${esc(k)}</span><b class="chn">${sel && dn ? dn + '/' : ''}${cs.length}</b></button>`; }).join(''); };
   let h = `<label class="field"><span>개인별 이수 표시</span><select class="ci" data-act="f-curp"><option value="">선택 안 함</option>${people.map(p => `<option value="${p.id}"${p.id === ui.curPerson ? ' selected' : ''}>${esc(p.name)} · ${esc(p.team)} · ${esc(p.rank)}</option>`).join('')}</select></label>
     ${sel ? `<span class="legend-inline"><span class="pill ok">이수</span><span class="pill miss">미이수</span><span class="muted small">흐린 칸: 대상 아님</span></span>` : ''}</div>`;
   h += `<section class="card"><div class="head"><h2>연구소 교육 커리큘럼</h2><span class="sub">필수 교육 ${req.length}건</span></div>
@@ -3046,12 +3053,12 @@ function vCurri(noElect) {
     if (own) h += `<div class="cr-kind first">분야</div>` + depts.map(d => { const cs = L.filter(c => c.dept === d); return `<div class="cr-cell first${cs.length ? '' : ' empty'}">${cs.map(chip).join('')}</div>`; }).join('');
     if (common.length) h += `<div class="cr-kind cm${own ? '' : ' first'}">공통</div><div class="cr-common${own ? '' : ' first'}">${common.map(chip).join('')}</div>`;
   }
-  const elect = noElect ? [] : S.courses.filter(c => c.type === '선택');
+  const elect = noElect ? [] : S.courses.filter(c => c.type === '선택' && !(c.grp && rq.has(c.grp)));
   if (elect.length) {
     const own = elect.filter(c => depts.includes(c.dept)), common = elect.filter(c => !depts.includes(c.dept)), span = (own.length ? 1 : 0) + (common.length ? 1 : 0);
-    h += `<div class="cr-stage cr-sel" style="grid-row:span ${span}"><b>선택</b><small>전 직급 · ${elect.length}과목</small></div>`;
-    if (own.length) h += `<div class="cr-kind first">분야</div>` + depts.map(d => { const cs = own.filter(c => c.dept === d); return `<div class="cr-cell first${cs.length ? '' : ' empty'}">${cs.map(chip).join('')}</div>`; }).join('');
-    if (common.length) h += `<div class="cr-kind cm${own.length ? '' : ' first'}">공통</div><div class="cr-common${own.length ? '' : ' first'}">${common.map(chip).join('')}</div>`;
+    h += `<div class="cr-stage cr-sel" style="grid-row:span ${span}"><b>선택</b><small>전 직급 · ${new Set(elect.map(c => c.dept + '|' + (c.grp || c.id))).size}과목</small></div>`;
+    if (own.length) h += `<div class="cr-kind first">분야</div>` + depts.map(d => { const cs = own.filter(c => c.dept === d); return `<div class="cr-cell first${cs.length ? '' : ' empty'}">${eChips(cs)}</div>`; }).join('');
+    if (common.length) h += `<div class="cr-kind cm${own.length ? '' : ' first'}">공통</div><div class="cr-common${own.length ? '' : ' first'}">${eChips(common)}</div>`;
   }
   h += `</div>`;
   h += `</section>`;
@@ -3111,17 +3118,52 @@ function calibDialog() {
     <div class="actions"><span class="spacer"></span><button type="button" class="btn" data-act="close">취소</button><button class="btn primary" type="submit">${ch.length}과목 반영</button></div></form>`, true);
   ui.calibR = R;
 }
-const ELECT_MAP = [['SW', ['ARMCortex-M', 'Trace32', '자동차SW요구사항', '자동차소프트웨어', '자동차아키텍처', '자율주행자동차의제어', '자율주행표준아키텍처', '차량용통신시스템', '커넥티드카무선통신', '커넥티드카소프트웨어']], ['회로', ['ISELED', '고전압배터리충전', '모터기초이론', '전기차용배터리', '차량동력차전력전자', '반도체제조공정', '유연디스플레이']], ['PCB', ['POLLEX']], ['기구', ['세상을바꾸는신소재']], ['기능안전', ['자동차사이버보안']], ['개발', ['불량ZERO', '실험계획법', '품질관리기초']], ['기획', ['KIPRIS', '지식재산권', 'SMART원가절감']]];
+// [부서, 포괄 과목(필수 과목명이면 그 과목의 세부 교육), 과목명 앞부분]
+const ELECT_MAP = [
+  ['기구', '기구물 신규소재 검토 및 발굴', ['세상을바꾸는신소재']],
+  ['PCB', 'PCB 품질', ['POLLEX']],
+  ['SW', '통신 프로토콜', ['차량용통신시', '커넥티드카무선통신']],
+  ['기능안전', '차량 사이버 보안', ['자동차사이버보안']],
+  ['개발', '6 SIGMA 기초', ['실험계획법', '품질관리기초', '불량ZERO']],
+  ['기획', '특허 관리 중급', ['KIPRIS', '지적재산권', '지식재산권']],
+  ['기획', '원가 구조 이해', ['SMART원가절감']],
+  ['SW', '차량 SW 개발', ['자동차SW요구사항', '자동차소프트웨어', '자동차아키텍처', '자율주행자동차의제어', '자율주행표준아키텍처', '커넥티드카소프트웨어']],
+  ['SW', '임베디드 개발', ['ARMCORTEX-M', 'TRACE32']],
+  ['회로', '전기차 배터리·전력전자', ['고전압배터리', '전기차용배터리', '차량동력차전력전자']],
+  ['회로', '모터 기초이론', ['모터기초이론']],
+  ['회로', 'LED·반도체·디스플레이', ['ISELED', '반도체제조공정', '유연디스플레이']],
+  ['공통', '미래 자동차 이해', ['미래자동차', '자율주행차', 'E-모빌리티', '연료전지']],
+  ['공통', '리더십·조직', ['글로벌인재', '나와조직', '뉴노멀시대', '멘토리더십']],
+  ['공통', '업무 역량', ['일잘하는사람', '창의적아이디어']],
+  ['공통', '업무 도구 활용', ['OFFICE활용', '챗GPT', '센스있는디자인', '공학도를위한MATLAB']],
+  ['공통', '외국어', ['영어회화', '일본어회화']]];
+const nmKey = n => String(n || '').replace(/\s+/g, '').toUpperCase();
+const ELECT_FIX = ['지적재산권', '차량용통신시트템'];   // 1차 이동 때 이름이 달라 공통에 남은 과목
 function initElectMap() {
-  if (!S.config || S.config.electMap1) return;
-  const D = S.config.courseDeptOrder || [], key = n => String(n || '').replace(/\s+/g, '').toUpperCase(), ops = [];
+  if (!S.config || S.config.electMap2) return;
+  const D = S.config.courseDeptOrder || [], first = !S.config.electMap1, ops = [], reqNm = new Map(S.courses.filter(c => c.type === '필수').map(c => [nmKey(c.name), c.name]));
   for (const c of S.courses) {
-    if (c.type !== '선택' || (c.dept && c.dept !== '공통')) continue;
-    const k = key(c.name), hit = ELECT_MAP.find(([d, L]) => D.includes(d) && L.some(p => k.startsWith(key(p))));
-    if (!hit) continue; c.dept = hit[0]; const { id, ...doc } = c; ops.push({ path: 'courses/' + id, data: doc });
+    if (c.type !== '선택') continue;
+    const k = nmKey(c.name), hit = ELECT_MAP.find(([, , L]) => L.some(p => k.startsWith(nmKey(p)))); if (!hit) continue;
+    const [d, g] = hit; let ch = false;
+    if ((!c.dept || c.dept === '공통') && d !== '공통' && D.includes(d) && (first || ELECT_FIX.some(p => k.startsWith(p)))) { c.dept = d; ch = true; }
+    if (!c.grp) { c.grp = reqNm.get(nmKey(g)) || g; ch = true; }
+    if (ch) { const { id, ...doc } = c; ops.push({ path: 'courses/' + id, data: doc }); }
   }
-  S.config.electMap1 = true; const { id, ...body } = S.config; ops.push({ path: 'config/main', data: body });
-  rebuild(); render(); putBatch(ops).then(() => { if (ops.length > 1) toast(`선택 교육 ${ops.length - 1}과목을 부서로 옮겼습니다`); }).catch(e => { ops.forEach(o => { unsaved[o.path] = o.data; }); keepUnsaved(); writeErr(e); });
+  S.config.electMap1 = true; S.config.electMap2 = true; const { id, ...body } = S.config; ops.push({ path: 'config/main', data: body });
+  rebuild(); render(); putBatch(ops).then(() => { if (ops.length > 1) toast(`선택 교육 ${ops.length - 1}과목을 포괄 과목으로 묶었습니다`); }).catch(e => { ops.forEach(o => { unsaved[o.path] = o.data; }); keepUnsaved(); writeErr(e); });
+}
+// 포괄 과목: 필수 과목에 딸린 세부 교육 / 선택 묶음
+const subsOf = c => S.courses.filter(x => x.type === '선택' && x.grp && x.id !== c.id && x.grp === c.name);
+const reqNames = () => new Set(S.courses.filter(c => c.type === '필수').map(c => c.name));
+function subTable(L) {
+  const ap = S.people.filter(p => eduActive(p)), cnt = c => ap.filter(p => { const r = (S.edu[p.id] || {})[c.id]; return r && !r.x; }).length;
+  return `<div class="tw free"><table><thead><tr><th>교육명</th><th class="c">방식</th><th class="r">시간</th><th class="r">이수 인원</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>${L.map(c => `<tr><td class="l" style="white-space:normal">${esc(c.name)}</td><td class="c">${dvBadge(c) || '–'}</td><td class="r num">${hh(C.hrs(c))}h</td><td class="r num">${cnt(c)}</td>${admin ? `<td><button type="button" class="btn sm" data-act="course-edit" data-id="${c.id}">수정</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+}
+function groupInfo(g, dept) {
+  const L = S.courses.filter(c => c.type === '선택' && c.grp === g && c.dept === dept); if (!L.length) return;
+  openDlg(`<h2>${esc(g)}</h2><div class="cinfo"><div><span>분야</span><b>${esc(dept)}</b></div><div><span>구분</span><b>선택</b></div><div><span>세부 교육</span><b>${L.length}과목</b></div></div>${subTable(L)}
+    <div class="actions">${admin ? `<button type="button" class="btn" data-act="sub-add" data-g="${esc(g)}" data-dept="${esc(dept)}">세부 교육 추가</button>` : ''}<span class="spacer"></span><button type="button" class="btn" data-act="close">닫기</button></div>`, true);
 }
 function initHours() {
   const L = S.courses.filter(c => c.hours == null || c.hours === ''); if (!L.length || !C) return;
@@ -3129,8 +3171,8 @@ function initHours() {
   rebuild(); putBatch(ops).then(() => toast(`교육시간 ${L.length}과목을 반영했습니다`)).catch(e => { ops.forEach(o => { unsaved[o.path] = o.data; }); keepUnsaved(); writeErr(e); });
 }
 const hh = v => `${Math.round((+v || 0) * 10) / 10}`;
-function courseDialog(id) {
-  const c = S.courses.find(x => x.id === id) || { name: '', purpose: '', dept: '공통', rank: '사원/연구원', type: '필수' };
+function courseDialog(id, pre) {
+  const c = S.courses.find(x => x.id === id) || { name: '', purpose: '', dept: '공통', rank: '사원/연구원', type: '필수', ...pre };
   const ranks = [...S.config.guideStage.map(g => g.label), '공통'];
   const depts = S.config.courseDeptOrder;
   openDlg(`<h2>${id ? '교육 수정' : '교육 추가'}</h2><form class="form" data-form="course" data-id="${id || ''}" style="grid-template-columns:1fr 1fr">
@@ -3139,6 +3181,7 @@ function courseDialog(id) {
     <label class="field">부서<select name="dept">${depts.map(d => `<option${d === c.dept ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
     <label class="field">직급<select name="rank">${ranks.map(d => `<option${d === c.rank ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
     <label class="field">구분<select name="type"><option${c.type === '필수' ? ' selected' : ''}>필수</option><option${c.type === '선택' ? ' selected' : ''}>선택</option></select></label>
+    <label class="field">포괄 과목 (선택)<input name="grp" list="grpL" value="${esc(c.grp || '')}"><datalist id="grpL">${[...new Set([...S.courses.map(x => x.grp).filter(Boolean), ...reqNames()])].map(v => `<option value="${esc(v)}">`).join('')}</datalist></label>
     <label class="field">교육시간 (h)<input name="hours" type="number" min="0" step="0.5" value="${esc(c.hours ?? (c.name ? estHrs(c, C.cStage(c)) : ''))}"></label>
     <label class="field">교육 방식<select name="delivery">${['사내', '사외'].map(v => `<option${v === (c.delivery || '사외') ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
     <label class="field">담당강사 (사내)<input name="teacher" value="${esc(c.teacher || '')}" placeholder="예: 홍길동 책임"></label>
@@ -4139,6 +4182,8 @@ document.addEventListener('click', e => {
     case 'as-paste': if (!need()) break; asPasteDialog(); break;
     case 'as-del': if (!need()) break; if (!confirm('이 자산을 삭제할까요?')) break; S.asset = S.asset.filter(x => x.id !== d.id); put('asset/' + d.id, null); closeDlg(); render(); toast('삭제했습니다'); break;
     case 'course-info': courseInfo(d.id); break;
+    case 'grp-info': groupInfo(d.g, d.dept); break;
+    case 'sub-add': if (!need()) break; courseDialog('', { type: '선택', rank: '공통', grp: d.g, dept: d.dept }); break;
     case 'file-open': { const c = S.courses.find(x => x.id === d.id); if (c) openFile(c.file); break; }
     case 'cfile-del': if (!need()) break; $('#cfile').value = 'null'; $('#cfileName').innerHTML = '<span class="muted">없음</span>'; t.hidden = true; break;
     case 'cfile-up': if (!need()) break; { const inp = document.createElement('input'); inp.type = 'file'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return;
@@ -4306,6 +4351,8 @@ document.addEventListener('submit', e => {
     if (old && old.file && old.file.id && (!file || file.id !== old.file.id)) api('fileDel', { id: old.file.id }).catch(() => { });   // 바뀐 교안 파일은 드라이브 휴지통으로
     const doc = { name, purpose: v.purpose.trim(), dept: v.dept, rank: v.rank, type: v.type, delivery: v.delivery, teacher: v.delivery === '사내' ? v.teacher.trim() : '', hours: v.hours === '' || v.hours == null ? estHrs({ name, delivery: v.delivery }, null) : +v.hours, link: v.link.trim(), file, order: old ? old.order : Math.max(0, ...S.courses.map(c => c.order || 0)) + 1 };
     if (!doc.file) delete doc.file;
+    const grp = v.type === '선택' ? (v.grp || '').trim() : ''; if (grp) doc.grp = grp; else if (old) delete old.grp;
+    if (old && old.type === '필수' && old.name !== name) for (const x of subsOf(old)) { x.grp = name; const { id: xi, ...xd } = x; put('courses/' + xi, xd); }
     if (old) Object.assign(old, doc); else S.courses.push({ id, ...doc });
     put('courses/' + id, doc); rebuild(); closeDlg(); render(); toast('교육 가이드를 저장했습니다');
   } else if (f.dataset.form === 'person') {
@@ -4525,7 +4572,7 @@ function exportEduPdf() {
   html,body{background:#fff!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{padding:0;margin:0}.rp{max-width:none;padding:0 2px}
   .rp-hd{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--accent);padding:0 0 10px;margin:0 0 14px}
-  .rp-hd h1{font-size:21px;margin:0;letter-spacing:-.3px}.rp-hd .org{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px}.rp-hd .dt{white-space:nowrap;font-size:11.5px;color:var(--muted);text-align:right;line-height:1.6}
+  .rp-hd h1{font-size:21px;margin:0;letter-spacing:-.3px}.rp-org{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px}.rp-dt{flex:none;white-space:nowrap;font-size:11.5px;color:var(--muted);text-align:right;line-height:1.6}
   .rp-sec{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding:0 0 8px;border-bottom:1px solid var(--line)}.rp-sec b{font:800 20px/1 var(--font-num,inherit);color:var(--accent)}.rp-sec span{font-size:16px;font-weight:800;letter-spacing:-.2px}.rp-sec em{margin-left:auto;font-style:normal;font-size:11px;color:var(--muted)}
   .pg{break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}
   .card{box-shadow:none!important}.pg{width:277mm;overflow:hidden;break-inside:avoid}.tw{overflow:visible!important;max-height:none!important}
@@ -4538,7 +4585,7 @@ function exportEduPdf() {
   .cr-elect{break-inside:avoid}
   @media screen{body{background:#eef1f5!important}.rp{width:fit-content;margin:16px auto}.pg{background:#fff;margin:0 0 16px;outline:10mm solid #fff;box-shadow:0 2px 14px rgba(0,0,0,.08)}}
   </style></head><body><div class="rp">
-  <div class="pg"><div class="rp-hd"><div><div class="org">금호HT 모듈개발연구소</div><h1>교육 커리큘럼 · 이수 현황</h1></div><div class="dt">${yr}년${ui.eduYear ? ' 마감' : ''} 기준<br>출력일 ${ds}</div></div>
+  <div class="pg"><div class="rp-hd"><div><div class="rp-org">금호HT 모듈개발연구소</div><h1>교육 커리큘럼 · 이수 현황</h1></div><div class="rp-dt">${yr}년${ui.eduYear ? ' 마감' : ''} 기준<br>출력일 ${ds}</div></div>
   <div class="rp-sec"><b>01</b><span>교육 커리큘럼</span><em>직급 단계 × 분야 · 필수 교육</em></div><div class="cur">${cur}</div></div>
   <div class="pg"><div class="rp-sec"><b>02</b><span>이수 현황 요약</span><em>팀별 · 직급 단계별 이수율</em></div>${dash}</div>
   ${ppl.map(([t, x]) => `<div class="pg"><div class="rp-sec"><b>03</b><span>인원별 이수 현황</span><em>${esc(t)}</em></div>${x}</div>`).join('')}
