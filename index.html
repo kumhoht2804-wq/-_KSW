@@ -387,7 +387,7 @@ td.sel{background:var(--accent-soft)}
 .oext th,.oext td{min-width:92px}
 @media (max-width:1100px){.ostat2{grid-template-columns:1fr}}
 .orgcard{position:relative}
-.orankw{display:flex;align-items:center;gap:10px}.orkopt button{padding:3px 10px;font-size:12px}
+.orankw{display:flex;align-items:center;gap:10px}.seg.orkopt{border:0;background:none;gap:2px;align-self:flex-end;opacity:.75}.seg.orkopt:hover{opacity:1}.orkopt button{padding:1px 7px;font-size:11px;line-height:18px;border-radius:5px;color:var(--muted);background:none}.orkopt button[aria-pressed=true]{background:var(--sunk,#eef1f5);color:var(--text);font-weight:600}
 .orank{border-collapse:collapse;font-size:11px;background:var(--surface)}
 .orank th,.orank td{border:1px solid var(--line);padding:1px 12px;min-width:52px;line-height:17px;text-align:center;white-space:nowrap}
 .orank thead th{background:var(--sunk);font-weight:600;color:var(--muted)}
@@ -686,7 +686,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 09:47</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 09:48</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -3230,7 +3230,7 @@ function vOrg(seg) {
   const rankTbl = `<table class="orank"><thead><tr><th>직급</th>${rcols.map(c => `<th>${esc(c.k)}</th>`).join('')}<th>합계</th></tr></thead><tbody>
     <tr><td>인원</td>${rcols.map(c => `<td>${c.n}</td>`).join('')}<td><b>${rtot}</b></td></tr>
     <tr class="muted"><td>비율</td>${rcols.map(c => `<td>${Math.round(c.n / rn * 100)}%</td>`).join('')}<td>100%</td></tr></tbody></table>`;
-  h += `<section class="card orgcard"><div class="head"><h2>조직도</h2><span class="sub">기준일 ${today()}</span><span class="spacer"></span>${scoped ? rankTbl : `<div class="orankw">${optT.length ? `<div class="seg orkopt" role="group" aria-label="직급 집계"><button type="button" data-act="org-opt" data-v="1" aria-pressed="${ui.orgOpt !== false}">${esc(optT.join('·'))} 포함</button><button type="button" data-act="org-opt" data-v="0" aria-pressed="${ui.orgOpt === false}">제외</button></div>` : ''}${rankTbl}</div>`}</div><div class="orgw"><div class="org">`;
+  h += `<section class="card orgcard"><div class="head"><h2>조직도</h2><span class="sub">기준일 ${today()}</span><span class="spacer"></span>${scoped ? rankTbl : `<div class="orankw">${optT.length ? `<div class="seg orkopt" role="group" aria-label="직급 집계"><button type="button" data-act="org-opt" data-v="1" aria-pressed="${ui.orgOpt !== false}">${esc(optT.map(t => t.replace(/팀$/, '')).join('·'))} 포함</button><button type="button" data-act="org-opt" data-v="0" aria-pressed="${ui.orgOpt === false}">제외</button></div>` : ''}${rankTbl}</div>`}</div><div class="orgw"><div class="org">`;
   if (scoped) h += `<div class="oteams solo">${teams.map(teamHTML).join('')}</div>`;
   else {
     const cols = [{ w: Math.max(1, np(devT)) }, ...(dirT.length ? [{ dir: true, T: dirT, w: Math.max(1, np(dirT)) }] : []), ...units.map(u => { const T = teams.filter(t => (u.teams || []).includes(t)), M = extMembers(u); return { u, T, M, w: Math.max(1, np(T) + (M.length ? 1 : 0)) }; })];
