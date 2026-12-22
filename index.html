@@ -689,7 +689,7 @@ td.mcl{cursor:pointer}td.mcl:hover{background:var(--accent-soft)}
   </div>
 </header>
 <main id="view"></main>
-<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 16:25</span></footer>
+<footer class="foot">© <span id="cy">2026</span> <b>KSW</b>. All rights reserved. · 본 사이트의 내용을 무단으로 복제·배포할 수 없습니다.<span class="fv">금호HT 모듈개발연구소 · v2026.12.22 16:31</span></footer>
 <div class="toast" id="toast" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -1427,7 +1427,7 @@ async function reload(manual) {
     // 받아오는 사이에 수정이 있었으면 이 응답은 예전 값이라 버리고 잠시 뒤 다시 받음
     if (seq !== writeSeq || busy || Date.now() - lastWrite < 3000) { loading = false; syncUI(); setTimeout(() => reload(), 4000); return; }
     applyDocs(d.docs);
-    if (admin && !busy) { freezeAuto(); initDelivery(); initFsCourses(); initHours(); if (S.seat && (seatAisle(S.seat) | seatHeadRoom(S.seat))) put('seat/main', S.seat); }
+    if (admin && !busy) { freezeAuto(); initDelivery(); initFsCourses(); initHours(); initElectMap(); if (S.seat && (seatAisle(S.seat) | seatHeadRoom(S.seat))) put('seat/main', S.seat); }
     if (admin) for (const [pid, m] of Object.entries(S.edu)) if (Object.values(m).some(r => r && r.date)) { const m2 = {}; for (const [k, r] of Object.entries(m)) m2[k] = { note: r.note || '' }; S.edu[pid] = m2; put('edu/' + pid, { r: m2 }); } loadedOnce = true; offline = false; if (admin) loadUsers(true); if (manual) toast('최신 데이터로 새로 고쳤습니다'); }
   catch (e) { if (!e.auth) { offline = true; toast('서버에서 데이터를 받지 못했습니다: ' + e.message, true); } }
   loading = false; syncUI(); schedule();
@@ -3022,7 +3022,7 @@ function vCurri(noElect) {
   const stages = [...S.config.guideStage].sort((a, b) => b.stage - a.stage);
   const req = S.courses.filter(c => c.type === '필수' && C.cStage(c) != null);
   const order = S.config.courseDeptOrder || [];
-  const depts = [...new Set(req.map(c => c.dept).filter(d => d !== '공통'))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  const depts = [...new Set([...req, ...(noElect ? [] : S.courses.filter(c => c.type === '선택' && order.includes(c.dept)))].map(c => c.dept).filter(d => d !== '공통'))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
   const sel = S.people.find(p => p.id === ui.curPerson);
   const people = C.sortEdu(S.people.filter(p => eduActive(p)));
   const chip = c => {
@@ -3110,6 +3110,18 @@ function calibDialog() {
     <div class="tw free" style="max-height:34vh"><table><thead><tr><th>교육명</th><th>부서</th><th>직급</th><th class="c">방식</th><th class="r">현재</th><th class="r">조정</th></tr></thead><tbody>${ch.map(c => `<tr><td class="l">${esc(c.name)}</td><td>${esc(c.dept)}</td><td>${esc(c.rank)}</td><td class="c">${esc(c.delivery || '')}</td><td class="r num">${hh(C.hrs(c))}h</td><td class="r num"><b>${hh(R.H[c.id])}h</b></td></tr>`).join('') || '<tr><td colspan="6" class="muted">바뀌는 과목이 없습니다</td></tr>'}</tbody></table></div>
     <div class="actions"><span class="spacer"></span><button type="button" class="btn" data-act="close">취소</button><button class="btn primary" type="submit">${ch.length}과목 반영</button></div></form>`, true);
   ui.calibR = R;
+}
+const ELECT_MAP = [['SW', ['ARMCortex-M', 'Trace32', '자동차SW요구사항', '자동차소프트웨어', '자동차아키텍처', '자율주행자동차의제어', '자율주행표준아키텍처', '차량용통신시스템', '커넥티드카무선통신', '커넥티드카소프트웨어']], ['회로', ['ISELED', '고전압배터리충전', '모터기초이론', '전기차용배터리', '차량동력차전력전자', '반도체제조공정', '유연디스플레이']], ['PCB', ['POLLEX']], ['기구', ['세상을바꾸는신소재']], ['기능안전', ['자동차사이버보안']], ['개발', ['불량ZERO', '실험계획법', '품질관리기초']], ['기획', ['KIPRIS', '지식재산권', 'SMART원가절감']]];
+function initElectMap() {
+  if (!S.config || S.config.electMap1) return;
+  const D = S.config.courseDeptOrder || [], key = n => String(n || '').replace(/\s+/g, '').toUpperCase(), ops = [];
+  for (const c of S.courses) {
+    if (c.type !== '선택' || (c.dept && c.dept !== '공통')) continue;
+    const k = key(c.name), hit = ELECT_MAP.find(([d, L]) => D.includes(d) && L.some(p => k.startsWith(key(p))));
+    if (!hit) continue; c.dept = hit[0]; const { id, ...doc } = c; ops.push({ path: 'courses/' + id, data: doc });
+  }
+  S.config.electMap1 = true; const { id, ...body } = S.config; ops.push({ path: 'config/main', data: body });
+  rebuild(); render(); putBatch(ops).then(() => { if (ops.length > 1) toast(`선택 교육 ${ops.length - 1}과목을 부서로 옮겼습니다`); }).catch(e => { ops.forEach(o => { unsaved[o.path] = o.data; }); keepUnsaved(); writeErr(e); });
 }
 function initHours() {
   const L = S.courses.filter(c => c.hours == null || c.hours === ''); if (!L.length || !C) return;
